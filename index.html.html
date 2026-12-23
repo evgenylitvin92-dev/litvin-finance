@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f2342" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Litvin Finance" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <title>Litvin Finance — ניהול תקציב משפחתי</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #09162b;
+      --navy-900: #0f2342;
+      --navy-800: #1a365d;
+      --slate-50: #f6f8fb;
+      --slate-100: #edf1f7;
+    }
+    body {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background-color: var(--slate-50);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 35, 66, 0.08);
+      box-shadow: 0 4px 20px -4px rgba(15, 35, 66, 0.06);
+    }
+    .nav-active {
+      background: linear-gradient(135deg, #0f2342 0%, #1e3a66 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px -4px rgba(15, 35, 66, 0.35);
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .glass-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#0f2342] text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#0f2342] font-extrabold flex items-center justify-center text-lg shadow shrink-0">
+          LF
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-xl tracking-tight truncate">Litvin Finance</h1>
+            <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 whitespace-nowrap">
+              מצב מקומי / דמו
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">ניהול תקציב משפחתי · יבגני וגלית ליטבין</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <select id="monthSelector" onchange="changeMonth(this.value)" class="bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none">
+          <option value="2026-12" class="text-slate-900">דצמבר 2026</option>
+          <option value="2027-01" class="text-slate-900">ינואר 2027</option>
+        </select>
+
+        <button onclick="openQuickExpenseModal()" class="bg-amber-400 hover:bg-amber-300 text-[#0f2342] font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm shadow transition flex items-center gap-1">
+          <span>+</span>
+          <span class="hidden sm:inline">הוסף הוצאה</span>
+        </button>
+
+        <button onclick="openModal('authModal')" class="bg-white/10 hover:bg-white/20 border border-white/15 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+          <span id="userLabel">יבגני (ליטבין)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex gap-6">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex flex-col w-60 shrink-0 gap-1.5 no-print sticky top-20 self-start">
+      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn nav-active flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">📊 מסך ראשי</button>
+      <button data-tab="transactions" onclick="switchTab('transactions')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">🧾 תנועות והוצאות</button>
+      <button data-tab="recurring" onclick="switchTab('recurring')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">🔁 קבועות והכנסות</button>
+      <button data-tab="installments" onclick="switchTab('installments')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">💳 תשלומים באשראי</button>
+      <button data-tab="categories" onclick="switchTab('categories')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">🏷️ קטגוריות ותקציבים</button>
+      <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">📈 דוחות ותחזית</button>
+      <button data-tab="security" onclick="switchTab('security')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">🔐 אבטחה וגיבוי</button>
+
+      <div class="mt-4 glass-card rounded-2xl p-4 space-y-2.5 text-xs">
+        <div class="font-bold text-[#0f2342]">פעולות מהירות</div>
+        <button onclick="exportCSV()" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 text-right">ייצוא לאקסל (CSV)</button>
+        <button onclick="window.print()" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 text-right">הדפסה / שמירת PDF</button>
+        <button onclick="installPwaHint()" class="w-full py-2 px-3 rounded-xl bg-[#0f2342]/5 hover:bg-[#0f2342]/10 font-semibold text-[#0f2342] text-right">הוסף למסך הבית</button>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="flex-1 min-w-0 space-y-5 pb-20 lg:pb-8">
+      <!-- Alerts Banner -->
+      <div id="alertsContainer" class="space-y-2 no-print"></div>
+
+      <!-- Quick Natural-Language Entry Bar -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 no-print">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#0f2342] shrink-0">
+          <span>⚡</span>
+          <span>הזנה במשפט:</span>
+        </div>
+        <input id="quickTextInput" type="text" placeholder='לדוגמה: "גלית הוציאה 250 שקל בסופר" או "יבגני דלק 180"' class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2342]/20" />
+        <button onclick="parseQuickText()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0">זהה והמשך</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-5">
+        <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-6">
+            <div>
+              <div class="text-xs text-slate-500">מתוכנן לחודש</div>
+              <div id="plannedTotalDisplay" class="text-lg font-extrabold text-[#0f2342]">₪0</div>
+            </div>
+            <div>
+              <div class="text-xs text-emerald-700 font-semibold">שולם בפועל</div>
+              <div id="paidTotalDisplay" class="text-lg font-extrabold text-emerald-700">₪0</div>
+            </div>
+            <div>
+              <div class="text-xs text-amber-700 font-semibold">טרם שולם / צפוי</div>
+              <div id="unpaidTotalDisplay" class="text-lg font-extrabold text-amber-700">₪0</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 bg-slate-100 px-3 py-2 rounded-xl">
+            ✓ ללא ספירה כפולה: תשלומי האשראי נספרים פעם אחת בלבד במאזן.
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-rose-600">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-extrabold text-rose-700 text-base sm:text-lg">סעיפים מודגשים למעקב (משכנתא, חו״ל, הוצאות אישיות של גלית ואשראי)</h2>
+            <span class="text-xs bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-full">מוקד אדום</span>
+          </div>
+          <div id="highlightedItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קבוצת קטגוריות</h3>
+            <div class="h-72"><canvas id="categoryChart"></canvas></div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <h3 class="font-bold text-[#0f2342] mb-3">השוואה חודשית (הכנסות מול הוצאות)</h3>
+            <div class="h-72"><canvas id="comparisonChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-[#0f2342] text-sm">יתרות והתחייבויות נוספות (לא נספרות שוב במאזן החודשי)</h3>
+          <div id="extraBalancesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRANSACTIONS -->
+      <section id="tab-transactions" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
+          <input id="txSearch" oninput="renderTransactions()" type="text" placeholder="חיפוש תיאור או קטגוריה..." class="flex-1 min-w-[180px] rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <select id="txTypeFilter" onchange="renderTransactions()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <option value="all">כל הסוגים</option>
+            <option value="income">הכנסות</option>
+            <option value="fixed">הוצאות קבועות</option>
+            <option value="variable">הוצאות משתנות</option>
+          </select>
+          <select id="txBuyerFilter" onchange="renderTransactions()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <option value="all">כולם</option>
+            <option value="יבגני">יבגני</option>
+            <option value="גלית">גלית</option>
+            <option value="משותף">משותף</option>
+          </select>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100/80 text-slate-600 text-xs">
+                <tr>
+                  <th class="p-3">סטטוס</th>
+                  <th class="p-3">סוג</th>
+                  <th class="p-3">קבוצה / קטגוריה</th>
+                  <th class="p-3">תיאור</th>
+                  <th class="p-3">מבצע</th>
+                  <th class="p-3">אמצעי</th>
+                  <th class="p-3">סכום</th>
+                  <th class="p-3 no-print">פעולות</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RECURRING & EXPECTED VARIABLE ROLLOVER -->
+      <section id="tab-recurring" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-[#0f2342] text-lg">קבועות, הכנסות והעתקת משתנות צפויות</h2>
+            <p class="text-xs text-slate-500">העברה אוטומטית לחודש הבא (כולל הוצאות משתנות כצפויות) עם מניעת כפילויות ועריכת סכומים.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="rolloverToNextMonth('fixed_income')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
+              העבר קבועות והכנסות לינואר 2027
+            </button>
+            <button onclick="rolloverToNextMonth('variable_expected')" class="bg-amber-500 hover:bg-amber-600 text-[#0f2342] font-extrabold px-4 py-2.5 rounded-xl text-sm">
+              העתק משתנות כצפויות לינואר 2027
+            </button>
+          </div>
+        </div>
+        <div id="recurringGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- TAB 4: INSTALLMENTS (INDEPENDENT TRACKER) -->
+      <section id="tab-installments" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-rose-600 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-rose-700 text-lg">מעקב עצמאי אחרי תשלומים באשראי</h2>
+            <p class="text-xs text-slate-600">הוספה, עריכה, מחיקה וסימון תשלום חודשי עצמאי לכל עסקה + תחזית פינוי תקציב ל-12 חודשים.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openInstallmentModal()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2.5 rounded-xl text-sm">
+              + עסקה בתשלומים
+            </button>
+            <button onclick="advanceInstallmentsMonth()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
+              קדם תשלומים לחודש הבא
+            </button>
+          </div>
+        </div>
+
+        <div id="installmentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="font-bold text-[#0f2342] mb-3">תחזית תשלומי אשראי ל-12 החודשים הבאים</h3>
+          <div class="h-72"><canvas id="installmentsForecastChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CATEGORIES (GROUPED) -->
+      <section id="tab-categories" class="tab-panel hidden space-y-5">
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-[#0f2342] text-lg">קטגוריות ותקרות תקציב חודשיות</h2>
+            <p class="text-xs text-slate-500">חלוקה ל-5 קבוצות ברורות למעקב מהיר.</p>
+          </div>
+          <button onclick="addNewCategoryPrompt()" class="bg-[#0f2342] text-white font-bold px-4 py-2 rounded-xl text-sm">+ קטגוריה חדשה</button>
+        </div>
+        <div id="categoriesGrid" class="space-y-5"></div>
+      </section>
+
+      <!-- TAB 6: REPORTS -->
+      <section id="tab-reports" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h2 class="font-extrabold text-[#0f2342] text-lg mb-3">תחזית תזרים מזומנים ל-12 חודשים</h2>
+          <div class="h-72"><canvas id="cashflow12Chart"></canvas></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <h3 class="font-bold text-[#0f2342]">המלצות חכמות לצמצום הוצאות ואיזון התקציב</h3>
+          <ul id="recommendationsList" class="space-y-2 text-sm text-slate-700"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 7: SECURITY & BACKUP -->
+      <section id="tab-security" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h2 class="font-extrabold text-[#0f2342] text-lg">אבטחה, גיבוי ושחזור נתונים</h2>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportBackupJSON()" class="bg-[#0f2342] text-white font-bold px-4 py-2.5 rounded-xl text-sm">הורד גיבוי JSON</button>
+            <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">
+              שחזר גיבוי JSON
+              <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button onclick="openModal('firebaseModal')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">הגדרות Firebase וכללי אבטחה</button>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-[#0f2342] mb-2">יומן שינויים ופעולות (Audit Log)</h3>
+            <div id="auditLogList" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin text-sm"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 flex justify-around py-1.5 no-print">
+    <button onclick="switchTab('dashboard')" class="flex flex-col items-center text-[11px] font-bold text-[#0f2342] px-2 py-1">📊<span>ראשי</span></button>
+    <button onclick="switchTab('transactions')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 px-2 py-1">🧾<span>תנועות</span></button>
+    <button onclick="openQuickExpenseModal()" class="flex flex-col items-center text-[11px] font-extrabold text-amber-600 px-2 py-1">➕<span>הוסף</span></button>
+    <button onclick="switchTab('installments')" class="flex flex-col items-center text-[11px] font-semibold text-rose-700 px-2 py-1">💳<span>אשראי</span></button>
+    <button onclick="switchTab('reports')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 px-2 py-1">📈<span>דוחות</span></button>
+  </nav>
+
+  <!-- Expense Modal -->
+  <div id="expenseModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="expenseModalTitle" class="font-extrabold text-lg text-[#0f2342]">הוספת תנועה / הוצאה</h3>
+        <button onclick="closeModal('expenseModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <form onsubmit="saveExpenseForm(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="expId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">סוג</label>
+            <select id="expType" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="variable">הוצאה משתנה</option>
+              <option value="fixed">הוצאה קבועה</option>
+              <option value="income">הכנסה</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">סכום (₪)</label>
+            <input id="expAmount" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">קטגוריה</label>
+            <select id="expCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">מבצע הרכישה</label>
+            <select id="expBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="יבגני">יבגני</option>
+              <option value="גלית">גלית</option>
+              <option value="משותף">משותף</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">תיאור קצר</label>
+          <input id="expDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">אמצעי תשלום</label>
+            <select id="expMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="כרטיס אשראי">כרטיס אשראי</option>
+              <option value="הוראת קבע">הוראת קבע</option>
+              <option value="העברה בנקאית">העברה בנקאית</option>
+              <option value="מזומן">מזומן</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">תאריך</label>
+            <input id="expDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-xs font-semibold"><input id="expPaid" type="checkbox" checked /> שולם בפועל</label>
+          <label class="flex items-center gap-2 text-xs font-semibold text-rose-700"><input id="expHighlight" type="checkbox" /> הדגש באדום</label>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">צירוף / צילום קבלה (אופציונלי)</label>
+          <input type="file" accept="image/*" onchange="previewReceipt(event)" class="text-xs" />
+          <img id="receiptPreview" class="hidden mt-2 max-h-36 rounded-xl border" alt="תצוגת קבלה" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold py-2.5 rounded-xl">שמור</button>
+          <button type="button" onclick="closeModal('expenseModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Installment Modal -->
+  <div id="installmentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <h3 id="installmentModalTitle" class="font-extrabold text-lg text-rose-700">עסקה בתשלומים</h3>
+        <button onclick="closeModal('installmentModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <form onsubmit="saveInstallmentForm(event)" class="space-y-3">
+        <input type="hidden" id="ccId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">שם הרכישה</label>
+          <input id="ccName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">תשלום חודשי (₪)</label>
+            <input id="ccMonthly" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">סה״כ תשלומים</label>
+            <input id="ccTotal" type="number" min="1" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">תשלום נוכחי</label>
+            <input id="ccCurrent" type="number" min="1" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">מבצע</label>
+            <select id="ccBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="משותף">משותף</option>
+              <option value="יבגני">יבגני</option>
+              <option value="גלית">גלית</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl">שמור עסקה</button>
+          <button type="button" onclick="closeModal('installmentModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth / Profile Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-[#0f2342]">משתמשים וגישה משותפת — Litvin Finance</h3>
+        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">גישה מיועדת ליבגני ולגלית ליטבין בלבד. ניתן לעבוד מקומית או לחבר Firebase Auth + Firestore לסנכרון חי.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="setLocalProfile('יבגני')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">כניסה כיבגני</button>
+        <button onclick="setLocalProfile('גלית')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">כניסה כגלית</button>
+      </div>
+      <div>
+        <button onclick="openModal('firebaseModal'); closeModal('authModal')" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">הגדרות Firebase וכללי אבטחה</button>
+      </div>
+      <div class="border-t border-slate-200 pt-3 space-y-2">
+        <div class="text-xs font-bold text-[#0f2342]">התחברות Google מאובטחת (Firebase Auth)</div>
+        <div id="authStatusBox" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5">מצב מקומי פעיל — הזן הגדרות Firebase לסנכרון ענן.</div>
+        <div class="flex gap-2">
+          <button onclick="signInWithGoogleCloud()" class="flex-1 py-2.5 rounded-xl bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold">התחברות עם Google</button>
+          <button onclick="signOutCloud()" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold hover:bg-slate-50">יציאה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modal -->
+  <div id="firebaseModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-3 text-sm max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-[#0f2342]">חיבור Firebase (Spark חינמי) וכללי Firestore</h3>
+        <button onclick="closeModal('firebaseModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-1 text-slate-700">
+        <li>צור פרויקט חינמי ב-Firebase Console (מסלול Spark — 0 ₪/חודש לשימוש משפחתי).</li>
+        <li>הפעל <strong>Authentication → Google</strong> והוסף את המיילים של יבגני וגלית.</li>
+        <li>הפעל <strong>Firestore Database</strong> והדבק את הכללים הבאים:</li>
+      </ol>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <input id="fbApiKey" type="text" placeholder="apiKey" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
+        <input id="fbAuthDomain" type="text" placeholder="authDomain" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
+        <input id="fbProjectId" type="text" placeholder="projectId" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
+        <input id="fbAppId" type="text" placeholder="appId" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
+      </div>
+      <input id="fbAllowedEmails" type="text" placeholder="מיילים מורשים מופרדים בפסיק (למשל: yevgeny@gmail.com, galit@gmail.com)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
+      <div class="flex flex-wrap gap-2">
+        <button onclick="saveAndConnectFirebase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">שמור וחבר לענן</button>
+        <button onclick="clearFirebaseConfig()" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50">נתק וחזור למצב מקומי</button>
+      </div>
+      <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto" dir="ltr">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAllowedFamily() {
+      return request.auth != null
+        && request.auth.token.email in [
+          "yevgeny@example.com",
+          "galit@example.com"
+        ];
+    }
+    match /litvin_finance/{docId} {
+      allow read, write: if isAllowedFamily();
+    }
+  }
+}</pre>
+      <div class="flex justify-end">
+        <button onclick="closeModal('firebaseModal')" class="px-4 py-2 rounded-xl bg-[#0f2342] text-white font-bold">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#0f2342] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl"></div>
+
+  <script>
+    const CATEGORY_GROUPS = {
+      housing_edu: { label: 'דיור וחינוך', color: '#e11d48' },
+      living_transport: { label: 'מחיה ותחבורה', color: '#0284c7' },
+      health_care: { label: 'בריאות וטיפוח', color: '#0d9488' },
+      leisure_travel: { label: 'פנאי וחו״ל', color: '#d97706' },
+      finance_income: { label: 'פיננסים והכנסות', color: '#059669' }
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'housing', group: 'housing_edu', name: 'דיור ומשכנתא', color: '#e11d48', icon: '🏠', budget: 11068 },
+      { id: 'kids', group: 'housing_edu', name: 'ילדים וחינוך', color: '#7c3aed', icon: '🎒', budget: 3199 },
+      { id: 'food', group: 'living_transport', name: 'מזון ומשק בית', color: '#16a34a', icon: '🛒', budget: 3760 },
+      { id: 'transport', group: 'living_transport', name: 'רכב ותחבורה', color: '#475569', icon: '🚗', budget: 3094 },
+      { id: 'subscriptions', group: 'living_transport', name: 'מנויים ותקשורת', color: '#4f46e5', icon: '📡', budget: 402 },
+      { id: 'pets', group: 'living_transport', name: 'חיות מחמד', color: '#ca8a04', icon: '🐾', budget: 150 },
+      { id: 'health', group: 'health_care', name: 'בריאות', color: '#0d9488', icon: '🩺', budget: 906 },
+      { id: 'personal', group: 'health_care', name: 'הוצאות אישיות וטיפוח', color: '#db2777', icon: '✨', budget: 2009 },
+      { id: 'leisure', group: 'leisure_travel', name: 'מסעדות ובילויים', color: '#d97706', icon: '☕', budget: 1290 },
+      { id: 'fashion', group: 'leisure_travel', name: 'ביגוד והנעלה', color: '#9333ea', icon: '🧥', budget: 593 },
+      { id: 'travel', group: 'leisure_travel', name: 'חופשות ונסיעות', color: '#dc2626', icon: '✈️', budget: 6100 },
+      { id: 'insurance', group: 'finance_income', name: 'ביטוחים', color: '#0284c7', icon: '🛡️', budget: 1415 },
+      { id: 'loan', group: 'finance_income', name: 'הלוואות והתחייבויות', color: '#334155', icon: '🏦', budget: 1666 },
+      { id: 'savings', group: 'finance_income', name: 'חסכונות והשקעות', color: '#059669', icon: '🐷', budget: 1000 },
+      { id: 'credit', group: 'finance_income', name: 'תשלומים באשראי', color: '#b91c1c', icon: '💳', budget: 7467 },
+      { id: 'income', group: 'finance_income', name: 'הכנסות', color: '#15803d', icon: '💰', budget: 30460 }
+    ];
+
+    const SEED_MONTHS = {
+      '2026-12': {
+        items: [
+          { id: 'inc-1', type: 'income', category: 'הכנסות', desc: 'שכר יבגני', amount: 20000, buyer: 'יבגני', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'inc-2', type: 'income', category: 'הכנסות', desc: 'שכר גלית', amount: 10200, buyer: 'גלית', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'inc-3', type: 'income', category: 'הכנסות', desc: 'קצבת ילדים', amount: 260, buyer: 'משותף', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+
+          { id: 'fix-1', type: 'fixed', category: 'מנויים ותקשורת', desc: 'טלפון נייד', amount: 40, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-2', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תשתית אנטרנט', amount: 113, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-5', type: 'fixed', category: 'דיור ומשכנתא', desc: 'מים וביוב', amount: 288, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-6', type: 'fixed', category: 'דיור ומשכנתא', desc: 'משכנתא', amount: 6000, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: true },
+          { id: 'fix-7', type: 'fixed', category: 'דיור ומשכנתא', desc: 'ועד בית/ מיסי ישוב', amount: 280, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-8', type: 'fixed', category: 'דיור ומשכנתא', desc: 'שכר דירה', amount: 4500, buyer: 'משותף', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-9', type: 'fixed', category: 'ילדים וחינוך', desc: 'גן יולי (חייבים 800 שח)', amount: 1929, buyer: 'משותף', method: 'העברה בנקאית', paid: false, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-10', type: 'fixed', category: 'ילדים וחינוך', desc: 'חוג אליאנה', amount: 370, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-11', type: 'fixed', category: 'ילדים וחינוך', desc: 'צהרון אליאנה', amount: 900, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-12', type: 'fixed', category: 'ביטוחים', desc: 'קופ"ח ביטוח משלים', amount: 899, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-13', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח רפואי פרטי', amount: 340, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-14', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח שיניים', amount: 115, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-15', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח דירה', amount: 61, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-16', type: 'fixed', category: 'רכב ותחבורה', desc: 'טיפול ורישוי רכב', amount: 1564, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'yearly', active: true, highlight: false },
+          { id: 'fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 107, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-20', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'תספורת יבגני', amount: 140, buyer: 'יבגני', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-21', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'קרם יבגני', amount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-22', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'ציפורניים', amount: 380, buyer: 'גלית', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-23', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GEMINI', amount: 74, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-26', type: 'fixed', category: 'מנויים ותקשורת', desc: 'NETFLIX', amount: 34, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-27', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תמי4', amount: 42, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-28', type: 'fixed', category: 'הלוואות והתחייבויות', desc: 'הלוואה', amount: 1666, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-29', type: 'fixed', category: 'חסכונות והשקעות', desc: 'חסכון ילדים', amount: 1000, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+
+          { id: 'var-1', type: 'variable', category: 'בריאות', desc: 'סופר פארם', amount: 666, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-2', type: 'variable', category: 'בריאות', desc: 'יבגני ויטמינים', amount: 240, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 3760, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-4', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'יבגני הוצאות אישיות', amount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-5', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'גלית הוצאות אישיות', amount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: true },
+          { id: 'var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 250, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 890, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: false },
+          { id: 'var-8', type: 'variable', category: 'מסעדות ובילויים', desc: 'טיול קורס', amount: 150, buyer: 'משותף', method: 'מזומן', paid: false, highlight: false },
+          { id: 'var-9', type: 'variable', category: 'רכב ותחבורה', desc: 'רכב דלק', amount: 1022, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-10', type: 'variable', category: 'ביגוד והנעלה', desc: 'מעיל גלית', amount: 593, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-11', type: 'variable', category: 'חיות מחמד', desc: 'חתול', amount: 150, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-12', type: 'variable', category: 'חופשות ונסיעות', desc: 'חול', amount: 6100, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: true }
+        ]
+      }
+    };
+
+    const DEFAULT_INSTALLMENTS = [
+      { id: 'cc-1', name: 'יעיל ביוטי', monthly: 750, current: 2, total: 6, buyer: 'גלית', status: 'active', paidThisMonth: true },
+      { id: 'cc-2', name: 'ארון', monthly: 1148, current: 1, total: 10, buyer: 'משותף', status: 'active', paidThisMonth: false },
+      { id: 'cc-3', name: 'מוצרי חשמל', monthly: 2835, current: 5, total: 6, buyer: 'משותף', status: 'active', paidThisMonth: true },
+      { id: 'cc-4', name: 'כרטיס טיסה', monthly: 2734, current: 3, total: 5, buyer: 'משותף', status: 'active', paidThisMonth: true }
+    ];
+
+    const DEFAULT_EXTRA_BALANCES = [
+      { id: 'eb-1', name: 'בנק יהב', amount: -3000, note: 'יתרת חשבון עו״ש' },
+      { id: 'eb-2', name: 'בנק מסד', amount: 0, note: 'ללא יתרה פעילה' },
+      { id: 'eb-3', name: 'מוצרי חשמל - חשמל נט', amount: 17000, note: 'לבדוק חפיפה מול תשלומי אשראי' },
+      { id: 'eb-4', name: 'שיש', amount: 23000, note: 'התחייבות דירה' },
+      { id: 'eb-5', name: 'ארון', amount: 0, note: 'לבדוק חפיפה מול תשלומי אשראי' }
+    ];
+
+    const STORAGE_KEY = 'litvin_finance_v1';
+    const FB_CONFIG_KEY = 'litvin_finance_fb_config_v1';
+    let state = loadState();
+    let charts = {};
+    let cloud = { enabled: false, auth: null, db: null, user: null, unsub: null, saving: false };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.months) return parsed;
+        }
+      } catch (e) { console.error(e); }
+      return {
+        currentMonth: '2026-12',
+        profile: 'יבגני',
+        categories: DEFAULT_CATEGORIES,
+        months: SEED_MONTHS,
+        installments: DEFAULT_INSTALLMENTS,
+        extraBalances: DEFAULT_EXTRA_BALANCES,
+        auditLog: [{ id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'ייבוא מאומת של הוצאות דצבמר.xlsx (ללא כפילויות)' }]
+      };
+    }
+
+    function saveState(actionMsg) {
+      if (actionMsg) {
+        state.auditLog.unshift({ id: 'log-' + Date.now(), ts: new Date().toISOString(), actor: state.profile, action: actionMsg });
+        state.auditLog = state.auditLog.slice(0, 150);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      syncStateToCloud();
+    }
+
+    function fmtILS(n) {
+      const num = Number(n || 0);
+      return (num < 0 ? '‎-' : '') + '₪' + Math.abs(num).toLocaleString('he-IL', { maximumFractionDigits: 0 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.tab === tabName));
+      renderAll();
+    }
+
+    function changeMonth(m) {
+      state.currentMonth = m;
+      saveState(`מעבר לחודש ${m}`);
+    }
+
+    function getMonthItems(month = state.currentMonth) {
+      if (!state.months[month]) state.months[month] = { items: [] };
+      return state.months[month].items;
+    }
+
+    function getActiveInstallments() {
+      return state.installments.filter(c => c.status === 'active' && c.current <= c.total);
+    }
+
+    function computeMonthSummary(month = state.currentMonth) {
+      const items = getMonthItems(month);
+      const activeCC = getActiveInstallments();
+      const income = items.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const fixed = items.filter(i => i.type === 'fixed' && i.active !== false).reduce((s, i) => s + Number(i.amount || 0), 0);
+      const variable = items.filter(i => i.type === 'variable').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const creditMonthly = activeCC.reduce((s, c) => s + Number(c.monthly || 0), 0);
+      const totalExpenses = fixed + variable + creditMonthly;
+      const balance = income - totalExpenses;
+      const ccPaid = activeCC.filter(c => c.paidThisMonth).reduce((s, c) => s + Number(c.monthly || 0), 0);
+      const paidExpenses = items.filter(i => (i.type === 'fixed' || i.type === 'variable') && i.paid).reduce((s, i) => s + Number(i.amount || 0), 0) + ccPaid;
+      const unpaidExpenses = Math.max(0, totalExpenses - paidExpenses);
+      const futureCCBalance = activeCC.reduce((s, c) => s + Math.max(0, c.total - c.current + 1) * Number(c.monthly || 0), 0);
+      return { income, fixed, variable, creditMonthly, totalExpenses, balance, paidExpenses, unpaidExpenses, futureCCBalance };
+    }
+
+    function renderAll() {
+      document.getElementById('monthSelector').value = state.currentMonth;
+      document.getElementById('userLabel').textContent = state.profile + ' (ליטבין)';
+      renderAlerts();
+      renderDashboard();
+      renderTransactions();
+      renderRecurring();
+      renderInstallments();
+      renderCategories();
+      renderReports();
+      renderExtraBalances();
+      renderAuditLog();
+    }
+
+    function renderAlerts() {
+      const summary = computeMonthSummary();
+      const items = getMonthItems();
+      const alerts = [];
+      if (summary.balance < 0) alerts.push(`⚠️ תחזית גירעון חודשי: ${fmtILS(summary.balance)} (הוצאות ${fmtILS(summary.totalExpenses)} מול הכנסות ${fmtILS(summary.income)}).`);
+      state.categories.forEach(cat => {
+        if (!cat.budget || cat.id === 'income') return;
+        const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + Number(i.amount || 0), 0) + (cat.id === 'credit' ? summary.creditMonthly : 0);
+        const pct = (spent / cat.budget) * 100;
+        if (pct >= 100) alerts.push(`🛑 ניצול 100%+ מתקציב "${cat.name}" (${fmtILS(spent)} / ${fmtILS(cat.budget)}).`);
+        else if (pct >= 80) alerts.push(`🔔 ניצול ${Math.round(pct)}% מתקציב "${cat.name}".`);
+      });
+      getActiveInstallments().forEach(cc => {
+        if (cc.total - cc.current + 1 <= 1) alerts.push(`💳 תשלום אשראי "${cc.name}" עומד להסתיים החודש!`);
+      });
+      document.getElementById('alertsContainer').innerHTML = alerts.slice(0, 4).map(a => `<div class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200">${a}</div>`).join('');
+    }
+
+    function renderDashboard() {
+      const s = computeMonthSummary();
+      const kpis = [
+        { label: 'הכנסות חודשיות', val: fmtILS(s.income), color: 'text-emerald-700', border: 'border-emerald-500' },
+        { label: 'הוצאות קבועות', val: fmtILS(s.fixed), color: 'text-[#0f2342]', border: 'border-blue-600' },
+        { label: 'הוצאות משתנות', val: fmtILS(s.variable), color: 'text-amber-700', border: 'border-amber-500' },
+        { label: 'תשלומי אשראי (חודשי)', val: fmtILS(s.creditMonthly), color: 'text-rose-700', border: 'border-rose-600' },
+        { label: 'יתרה חודשית', val: fmtILS(s.balance), color: s.balance < 0 ? 'text-rose-700' : 'text-emerald-700', border: s.balance < 0 ? 'border-rose-600' : 'border-emerald-600' },
+        { label: 'שולם בפועל', val: fmtILS(s.paidExpenses), color: 'text-emerald-800', border: 'border-emerald-400' },
+        { label: 'צפוי עד סוף החודש', val: fmtILS(s.unpaidExpenses), color: 'text-amber-800', border: 'border-amber-400' },
+        { label: 'תחזית יתרה לסוף חודש', val: fmtILS(s.income - s.paidExpenses - s.unpaidExpenses), color: 'text-slate-800', border: 'border-slate-400' },
+        { label: 'יתרת התחייבויות עתידיות', val: fmtILS(s.futureCCBalance), color: 'text-purple-800', border: 'border-purple-500' }
+      ];
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="glass-card rounded-2xl p-3.5 border-t-4 ${k.border}">
+          <div class="text-[11px] font-semibold text-slate-500">${k.label}</div>
+          <div class="text-lg sm:text-xl font-extrabold ${k.color} mt-1">${k.val}</div>
+        </div>
+      `).join('');
+      document.getElementById('plannedTotalDisplay').textContent = fmtILS(s.totalExpenses);
+      document.getElementById('paidTotalDisplay').textContent = fmtILS(s.paidExpenses);
+      document.getElementById('unpaidTotalDisplay').textContent = fmtILS(s.unpaidExpenses);
+
+      const items = getMonthItems();
+      const highlights = [
+        ...items.filter(i => i.highlight).map(i => ({ title: i.desc, sub: i.category, amount: i.amount })),
+        ...getActiveInstallments().map(c => ({ title: `אשראי: ${c.name}`, sub: `תשלום ${c.current}/${c.total}`, amount: c.monthly }))
+      ];
+      document.getElementById('highlightedItemsGrid').innerHTML = highlights.map(h => `
+        <div class="rounded-xl bg-rose-50/90 border border-rose-200 p-3 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-rose-900 text-sm">${h.title}</div>
+            <div class="text-xs text-rose-600">${h.sub}</div>
+          </div>
+          <div class="font-extrabold text-rose-700 text-base">${fmtILS(h.amount)}</div>
+        </div>
+      `).join('');
+      renderDashboardCharts(s);
+    }
+
+    function renderDashboardCharts(summary) {
+      const items = getMonthItems();
+      const groupTotals = {};
+      Object.values(CATEGORY_GROUPS).forEach(g => { groupTotals[g.label] = 0; });
+      items.filter(i => i.type !== 'income').forEach(i => {
+        const cat = state.categories.find(c => c.name === i.category);
+        const grpLabel = CATEGORY_GROUPS[cat?.group]?.label || 'מחיה ותחבורה';
+        groupTotals[grpLabel] = (groupTotals[grpLabel] || 0) + Number(i.amount || 0);
+      });
+      groupTotals['פיננסים והכנסות'] = (groupTotals['פיננסים והכנסות'] || 0) + summary.creditMonthly;
+
+      if (charts.cat) charts.cat.destroy();
+      charts.cat = new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(groupTotals), datasets: [{ data: Object.values(groupTotals), backgroundColor: ['#e11d48','#0284c7','#0d9488','#d97706','#059669'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+      });
+
+      if (charts.comp) charts.comp.destroy();
+      charts.comp = new Chart(document.getElementById('comparisonChart'), {
+        type: 'bar',
+        data: {
+          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (נוכחי)`],
+          datasets: [
+            { label: 'הכנסות', data: [29800, 30460, summary.income], backgroundColor: '#10b981', borderRadius: 8 },
+            { label: 'הוצאות', data: [37200, 39100, summary.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function renderTransactions() {
+      const q = (document.getElementById('txSearch').value || '').trim().toLowerCase();
+      const typeF = document.getElementById('txTypeFilter').value;
+      const buyerF = document.getElementById('txBuyerFilter').value;
+      const rows = getMonthItems().filter(i => {
+        if (typeF !== 'all' && i.type !== typeF) return false;
+        if (buyerF !== 'all' && i.buyer !== buyerF) return false;
+        if (q && !(i.desc.toLowerCase().includes(q) || i.category.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const typeBadge = { income: 'bg-emerald-100 text-emerald-800', fixed: 'bg-blue-100 text-blue-800', variable: 'bg-amber-100 text-amber-800' };
+      const typeLabel = { income: 'הכנסה', fixed: 'קבועה', variable: i => i.expected ? 'משתנה צפויה' : 'משתנה' };
+      document.getElementById('transactionsBody').innerHTML = rows.map(i => {
+        const cat = state.categories.find(c => c.name === i.category);
+        const grp = CATEGORY_GROUPS[cat?.group]?.label || '';
+        const lbl = typeof typeLabel[i.type] === 'function' ? typeLabel[i.type](i) : typeLabel[i.type];
+        return `
+          <tr class="${i.highlight ? 'bg-rose-50/70' : ''}">
+            <td class="p-3"><button onclick="togglePaid('${i.id}')" class="text-xs px-2.5 py-1 rounded-full font-bold ${i.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${i.paid ? 'שולם' : 'טרם שולם'}</button></td>
+            <td class="p-3"><span class="text-xs px-2 py-0.5 rounded-full font-semibold ${typeBadge[i.type]}">${lbl}</span></td>
+            <td class="p-3 font-medium">${grp ? `<span class="text-[11px] text-slate-400 block">${grp}</span>` : ''}${i.category}</td>
+            <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}</td>
+            <td class="p-3">${i.buyer}</td>
+            <td class="p-3 text-slate-500">${i.method}</td>
+            <td class="p-3 font-extrabold ${i.type === 'income' ? 'text-emerald-700' : 'text-slate-900'}">${fmtILS(i.amount)}</td>
+            <td class="p-3 no-print whitespace-nowrap">
+              <button onclick="editItem('${i.id}')" class="text-indigo-600 hover:underline text-xs font-bold ml-2">עריכה</button>
+              <button onclick="deleteItem('${i.id}')" class="text-rose-600 hover:underline text-xs font-bold">מחיקה</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderRecurring() {
+      const items = getMonthItems();
+      document.getElementById('recurringGrid').innerHTML = items.map(i => `
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 ${i.highlight ? 'border-rose-400 bg-rose-50/40' : ''}">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[#0f2342] ${i.highlight ? 'text-rose-700' : ''}">${i.desc}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full ${i.type === 'variable' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${i.type === 'income' ? 'הכנסה' : (i.type === 'variable' ? (i.expected ? 'משתנה צפויה' : 'משתנה') : (i.frequency || 'monthly'))}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-0.5">${i.category} · ${i.method}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base">${fmtILS(i.amount)}</span>
+            <button onclick="togglePaid('${i.id}')" class="text-xs px-2.5 py-1.5 rounded-xl font-bold ${i.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${i.paid ? '✓' : 'ממתין'}</button>
+            <button onclick="editItem('${i.id}')" class="text-xs px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">✎</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderInstallments() {
+      document.getElementById('installmentsList').innerHTML = state.installments.map(cc => {
+        const pct = Math.min(100, Math.round((cc.current / cc.total) * 100));
+        const remCount = Math.max(0, cc.total - cc.current + 1);
+        const remSum = cc.status === 'active' ? remCount * cc.monthly : 0;
+        return `
+          <div class="rounded-2xl border ${cc.status === 'active' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50 opacity-75'} p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-rose-900 text-base">${cc.name}</div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleInstallmentPaid('${cc.id}')" class="text-xs px-2.5 py-1 rounded-full font-bold ${cc.paidThisMonth ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${cc.paidThisMonth ? 'שולם החודש' : 'ממתין'}</button>
+                <span class="text-xs px-2.5 py-1 rounded-full font-bold ${cc.status === 'active' ? 'bg-rose-600 text-white' : 'bg-slate-300 text-slate-800'}">${cc.status === 'active' ? `תשלום ${cc.current}/${cc.total}` : 'הסתיים'}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-rose-100"><div class="h-full bg-rose-600" style="width:${pct}%"></div></div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div><span class="text-slate-500">חודשי:</span> <strong>${fmtILS(cc.monthly)}</strong></div>
+              <div><span class="text-slate-500">נותרו:</span> <strong>${cc.status === 'active' ? remCount : 0}</strong></div>
+              <div><span class="text-slate-500">יתרה:</span> <strong>${fmtILS(remSum)}</strong></div>
+            </div>
+            <div class="flex justify-end gap-3 text-xs pt-1">
+              <button onclick="editInstallment('${cc.id}')" class="text-indigo-600 font-bold hover:underline">עריכה</button>
+              <button onclick="deleteInstallment('${cc.id}')" class="text-rose-600 font-bold hover:underline">מחיקה</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const labels = [], data = [], baseDate = new Date(2026, 11, 1);
+      for (let m = 0; m < 12; m++) {
+        const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + m, 1);
+        labels.push(`${d.getMonth() + 1}/${d.getFullYear()}`);
+        let sum = 0;
+        state.installments.forEach(cc => { if (cc.status === 'active' && cc.current + m <= cc.total) sum += cc.monthly; });
+        data.push(sum);
+      }
+      if (charts.cc) charts.cc.destroy();
+      charts.cc = new Chart(document.getElementById('installmentsForecastChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'התחייבות אשראי חודשית (₪)', data, backgroundColor: '#e11d48', borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function renderCategories() {
+      const items = getMonthItems();
+      const summary = computeMonthSummary();
+      document.getElementById('categoriesGrid').innerHTML = Object.entries(CATEGORY_GROUPS).map(([gKey, grp]) => {
+        const cats = state.categories.filter(c => c.group === gKey);
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full" style="background:${grp.color}"></span>
+              <h3 class="font-extrabold text-[#0f2342] text-sm sm:text-base">${grp.label}</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${cats.map(cat => {
+                const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + Number(i.amount || 0), 0) + (cat.id === 'credit' ? summary.creditMonthly : 0);
+                const pct = cat.budget ? Math.min(100, Math.round((spent / cat.budget) * 100)) : 0;
+                return `
+                  <div class="glass-card rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2 font-bold text-[#0f2342]">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:${cat.color}">${cat.icon}</span>
+                        <span>${cat.name}</span>
+                      </div>
+                      <button onclick="editCategoryBudget('${cat.id}')" class="text-xs text-indigo-600 font-bold hover:underline">תקציב</button>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600">
+                      <span>ניצול: <strong>${fmtILS(spent)}</strong></span>
+                      <span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full" style="width:${pct}%; background:${pct >= 100 ? '#dc2626' : pct >= 80 ? '#f59e0b' : cat.color}"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReports() {
+      const s = computeMonthSummary();
+      const labels = [], netSeries = [], base = new Date(2026, 11, 1);
+      for (let m = 0; m < 12; m++) {
+        const d = new Date(base.getFullYear(), base.getMonth() + m, 1);
+        labels.push(`${d.getMonth() + 1}/${d.getFullYear()}`);
+        let ccSum = 0;
+        state.installments.forEach(cc => { if (cc.status === 'active' && cc.current + m <= cc.total) ccSum += cc.monthly; });
+        netSeries.push(s.income - (s.fixed + s.variable + ccSum));
+      }
+      if (charts.cf12) charts.cf12.destroy();
+      charts.cf12 = new Chart(document.getElementById('cashflow12Chart'), {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'תזרים חודשי צפוי', data: netSeries, borderColor: '#0f2342', backgroundColor: 'rgba(15, 35, 66, 0.12)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      document.getElementById('recommendationsList').innerHTML = [
+        '✈️ <strong>חופשות / חו״ל (6,100 ₪)</strong> ו-<strong>כרטיס טיסה (2,734 ₪)</strong> — ודאו שאין חפיפה בין התקציב לתשלומי האשראי.',
+        '💳 <strong>מוצרי חשמל (2,835 ₪/חודש)</strong> מסתיים לאחר תשלום 6/6 — בינואר 2027 יתפנו 2,835 ₪ בתזרים.',
+        '🏠 <strong>דיור:</strong> משכנתא (6,000 ₪) + שכר דירה (4,500 ₪) — מומלץ לעקוב אחרי סיום תקופת המעבר.',
+        '📌 <strong>גן יולי:</strong> קיימת הערת חוב של 800 ₪ — מומלץ לסגור מול הגן ולתעד כתשלום.'
+      ].map(t => `<li class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">${t}</li>`).join('');
+    }
+
+    function renderExtraBalances() {
+      document.getElementById('extraBalancesGrid').innerHTML = state.extraBalances.map(b => `
+        <div class="glass-card rounded-2xl p-4 space-y-1">
+          <div class="font-bold text-[#0f2342]">${b.name}</div>
+          <div class="text-xl font-extrabold ${b.amount < 0 ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(b.amount)}</div>
+          <div class="text-xs text-slate-500">${b.note}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAuditLog() {
+      const listEl = document.getElementById('auditLogList');
+      listEl.innerHTML = '';
+      state.auditLog.forEach(l => {
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-wrap justify-between gap-2';
+        const left = document.createElement('span');
+        const strong = document.createElement('strong');
+        strong.textContent = `${l.actor}: `;
+        left.appendChild(strong);
+        left.appendChild(document.createTextNode(l.action));
+        const ts = document.createElement('span');
+        ts.className = 'text-xs text-slate-400';
+        ts.textContent = new Date(l.ts).toLocaleString('he-IL');
+        row.appendChild(left);
+        row.appendChild(ts);
+        listEl.appendChild(row);
+      });
+    }
+
+    function populateCategorySelect(selected) {
+      document.getElementById('expCategory').innerHTML = state.categories.map(c => `<option value="${c.name}" ${c.name === selected ? 'selected' : ''}>${c.name}</option>`).join('');
+    }
+
+    function openQuickExpenseModal() {
+      document.getElementById('expenseModalTitle').textContent = 'הוספת תנועה / הוצאה';
+      document.getElementById('expId').value = '';
+      document.getElementById('expType').value = 'variable';
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expBuyer').value = state.profile === 'גלית' ? 'גלית' : 'יבגני';
+      document.getElementById('expMethod').value = 'כרטיס אשראי';
+      document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('expPaid').checked = true;
+      document.getElementById('expHighlight').checked = false;
+      document.getElementById('receiptPreview').classList.add('hidden');
+      populateCategorySelect('מזון ומשק בית');
+      openModal('expenseModal');
+    }
+
+    function editItem(id) {
+      const item = getMonthItems().find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('expenseModalTitle').textContent = 'עריכת תנועה';
+      document.getElementById('expId').value = item.id;
+      document.getElementById('expType').value = item.type;
+      document.getElementById('expAmount').value = item.amount;
+      document.getElementById('expDesc').value = item.desc;
+      document.getElementById('expBuyer').value = item.buyer;
+      document.getElementById('expMethod').value = item.method;
+      document.getElementById('expDate').value = item.date || '2026-12-23';
+      document.getElementById('expPaid').checked = !!item.paid;
+      document.getElementById('expHighlight').checked = !!item.highlight;
+      populateCategorySelect(item.category);
+      openModal('expenseModal');
+    }
+
+    function saveExpenseForm(e) {
+      e.preventDefault();
+      const items = getMonthItems();
+      const id = document.getElementById('expId').value;
+      const payload = {
+        id: id || ('tx-' + Date.now()),
+        type: document.getElementById('expType').value,
+        amount: Number(document.getElementById('expAmount').value || 0),
+        category: document.getElementById('expCategory').value,
+        desc: document.getElementById('expDesc').value.trim(),
+        buyer: document.getElementById('expBuyer').value,
+        method: document.getElementById('expMethod').value,
+        date: document.getElementById('expDate').value,
+        paid: document.getElementById('expPaid').checked,
+        highlight: document.getElementById('expHighlight').checked,
+        active: true
+      };
+      if (items.find(i => i.id !== payload.id && i.desc === payload.desc && Number(i.amount) === payload.amount)) {
+        showToast('⚠️ שים לב: קיימת תנועה דומה באותו סכום החודש');
+      }
+      if (id) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx !== -1) items[idx] = { ...items[idx], ...payload };
+        saveState(`עריכת תנועה: ${payload.desc} (${fmtILS(payload.amount)})`);
+      } else {
+        items.unshift(payload);
+        saveState(`הוספת תנועה: ${payload.desc} (${fmtILS(payload.amount)})`);
+      }
+      closeModal('expenseModal');
+      showToast('התנועה נשמרה בהצלחה');
+    }
+
+    function deleteItem(id) {
+      const items = getMonthItems();
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const removed = items[idx];
+      items.splice(idx, 1);
+      saveState(`מחיקת תנועה: ${removed.desc} (${fmtILS(removed.amount)})`);
+      showToast('התנועה נמחקה');
+    }
+
+    function togglePaid(id) {
+      const item = getMonthItems().find(i => i.id === id);
+      if (!item) return;
+      item.paid = !item.paid;
+      saveState(`עדכון סטטוס תשלום עבור ${item.desc}: ${item.paid ? 'שולם' : 'טרם שולם'}`);
+    }
+
+    function parseQuickText() {
+      const raw = document.getElementById('quickTextInput').value.trim();
+      if (!raw) return showToast('הזן משפט קצר להוצאה');
+      const amtMatch = raw.match(/(\d+(?:[.,]\d+)?)/);
+      const amount = amtMatch ? Number(amtMatch[1].replace(',', '.')) : 0;
+      const buyer = raw.includes('גלית') ? 'גלית' : (raw.includes('יבגני') ? 'יבגני' : state.profile);
+      let category = 'הוצאות אישיות וטיפוח';
+      if (/סופר|אוכל|ירקות|מכולת/.test(raw)) category = 'מזון ומשק בית';
+      else if (/דלק|פנגו|רכב|חניה/.test(raw)) category = 'רכב ותחבורה';
+      else if (/קפה|ארומה|מסעדה|בילוי/.test(raw)) category = 'מסעדות ובילויים';
+      else if (/פארם|תרופות|רופא/.test(raw)) category = 'בריאות';
+      openQuickExpenseModal();
+      document.getElementById('expAmount').value = amount || '';
+      document.getElementById('expBuyer').value = buyer;
+      document.getElementById('expDesc').value = raw;
+      populateCategorySelect(category);
+      showToast('זוהה אוטומטית — אשר ושמור');
+    }
+
+    function rolloverToNextMonth(mode = 'fixed_income') {
+      const nextMonth = '2027-01';
+      const src = mode === 'variable_expected'
+        ? getMonthItems('2026-12').filter(i => i.type === 'variable')
+        : getMonthItems('2026-12').filter(i => (i.type === 'fixed' && i.active !== false) || i.type === 'income');
+      const dst = getMonthItems(nextMonth);
+      let added = 0;
+      src.forEach(item => {
+        if (!dst.some(d => d.desc === item.desc && d.type === item.type)) {
+          dst.push({ ...item, id: 'roll-' + mode + '-' + item.id, paid: false, expected: mode === 'variable_expected' });
+          added++;
+        }
+      });
+      state.currentMonth = nextMonth;
+      const label = mode === 'variable_expected' ? 'הוצאות משתנות כצפויות' : 'קבועות והכנסות';
+      saveState(`העתקת ${added} ${label} ל-${nextMonth} ללא כפילויות`);
+      showToast(`הועברו ${added} ${label} לינואר 2027`);
+    }
+
+    function openInstallmentModal() {
+      document.getElementById('installmentModalTitle').textContent = 'הוספת עסקה בתשלומים';
+      document.getElementById('ccId').value = '';
+      document.getElementById('ccName').value = '';
+      document.getElementById('ccMonthly').value = '';
+      document.getElementById('ccTotal').value = '6';
+      document.getElementById('ccCurrent').value = '1';
+      document.getElementById('ccBuyer').value = state.profile === 'גלית' ? 'גלית' : 'משותף';
+      openModal('installmentModal');
+    }
+
+    function editInstallment(id) {
+      const cc = state.installments.find(c => c.id === id);
+      if (!cc) return;
+      document.getElementById('installmentModalTitle').textContent = 'עריכת עסקה בתשלומים';
+      document.getElementById('ccId').value = cc.id;
+      document.getElementById('ccName').value = cc.name;
+      document.getElementById('ccMonthly').value = cc.monthly;
+      document.getElementById('ccTotal').value = cc.total;
+      document.getElementById('ccCurrent').value = cc.current;
+      document.getElementById('ccBuyer').value = cc.buyer || 'משותף';
+      openModal('installmentModal');
+    }
+
+    function saveInstallmentForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('ccId').value;
+      const total = Math.max(1, Number(document.getElementById('ccTotal').value || 1));
+      const current = Math.min(total, Math.max(1, Number(document.getElementById('ccCurrent').value || 1)));
+      const payload = {
+        id: id || ('cc-' + Date.now()),
+        name: document.getElementById('ccName').value.trim(),
+        monthly: Number(document.getElementById('ccMonthly').value || 0),
+        total,
+        current,
+        buyer: document.getElementById('ccBuyer').value,
+        status: current > total ? 'completed' : 'active',
+        paidThisMonth: false
+      };
+      if (id) {
+        const idx = state.installments.findIndex(c => c.id === id);
+        if (idx !== -1) state.installments[idx] = { ...state.installments[idx], ...payload };
+        saveState(`עריכת תשלום אשראי: ${payload.name}`);
+      } else {
+        state.installments.unshift(payload);
+        saveState(`הוספת תשלום אשראי: ${payload.name} (${fmtILS(payload.monthly)}/חודש)`);
+      }
+      closeModal('installmentModal');
+      showToast('עסקת התשלומים נשמרה');
+    }
+
+    function deleteInstallment(id) {
+      const idx = state.installments.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const removed = state.installments[idx];
+      state.installments.splice(idx, 1);
+      saveState(`מחיקת תשלום אשראי: ${removed.name}`);
+      showToast('עסקת התשלומים נמחקה');
+    }
+
+    function toggleInstallmentPaid(id) {
+      const cc = state.installments.find(c => c.id === id);
+      if (!cc) return;
+      cc.paidThisMonth = !cc.paidThisMonth;
+      saveState(`עדכון סטטוס אשראי ${cc.name}: ${cc.paidThisMonth ? 'שולם החודש' : 'ממתין'}`);
+    }
+
+    function advanceInstallmentsMonth() {
+      let movedToHistory = 0;
+      state.installments.forEach(cc => {
+        if (cc.status !== 'active') return;
+        cc.paidThisMonth = false;
+        if (cc.current < cc.total) cc.current += 1;
+        else { cc.status = 'completed'; movedToHistory++; }
+      });
+      saveState(`קידום תשלומי אשראי בחודש (${movedToHistory} הסתיימו)`);
+      showToast('לוח התשלומים עודכן');
+    }
+
+    function addNewCategoryPrompt() {
+      const name = prompt('שם קטגוריה חדשה:');
+      if (!name) return;
+      state.categories.push({ id: 'cat-' + Date.now(), group: 'living_transport', name: name.trim(), color: '#0f2342', icon: '🏷️', budget: 1000 });
+      saveState(`הוספת קטגוריה: ${name.trim()}`);
+    }
+
+    function editCategoryBudget(id) {
+      const cat = state.categories.find(c => c.id === id);
+      if (!cat) return;
+      const val = prompt(`תקציב חודשי עבור ${cat.name} (₪):`, cat.budget);
+      if (val === null) return;
+      cat.budget = Number(val) || 0;
+      saveState(`עדכון תקציב ${cat.name} ל-${fmtILS(cat.budget)}`);
+    }
+
+    function setLocalProfile(name) {
+      state.profile = name;
+      saveState(`החלפת משתמש פעיל ל-${name}`);
+      closeModal('authModal');
+      showToast(`מחובר כ-${name}`);
+    }
+
+    function previewReceipt(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('receiptPreview');
+        img.src = reader.result;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportCSV() {
+      const items = getMonthItems();
+      const lines = ['סוג,קטגוריה,תיאור,מבצע,אמצעי,שולם,סכום'];
+      items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.buyer, i.method, i.paid ? 'כן' : 'לא', i.amount].join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Litvin_Finance_${state.currentMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Litvin_Finance_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.months) {
+            state = parsed;
+            saveState('שחזור גיבוי JSON');
+            showToast('הגיבוי שוחזר בהצלחה');
+          }
+        } catch { showToast('קובץ גיבוי לא תקין'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function installPwaHint() { showToast('בנייד: לחץ על תפריט הדפדפן ← "הוסף למסך הבית"'); }
+
+    function initDynamicPwa() {
+      try {
+        const manifest = { name: 'Litvin Finance', short_name: 'Litvin Finance', lang: 'he', dir: 'rtl', start_url: '.', display: 'standalone', background_color: '#f6f8fb', theme_color: '#0f2342' };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.getElementById('pwaManifestLink');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) { console.warn(e); }
+    }
+
+    function loadFirebaseConfig() { try { return JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || 'null'); } catch { return null; } }
+
+    function hydrateFirebaseInputs() {
+      const cfg = loadFirebaseConfig();
+      if (!cfg) return;
+      document.getElementById('fbApiKey').value = cfg.apiKey || '';
+      document.getElementById('fbAuthDomain').value = cfg.authDomain || '';
+      document.getElementById('fbProjectId').value = cfg.projectId || '';
+      document.getElementById('fbAppId').value = cfg.appId || '';
+      document.getElementById('fbAllowedEmails').value = (cfg.allowedEmails || []).join(', ');
+    }
+
+    function updateSyncBadge(text, mode = 'local') {
+      const badge = document.getElementById('syncBadge');
+      const box = document.getElementById('authStatusBox');
+      if (badge) badge.textContent = text;
+      if (box) box.textContent = mode === 'live' ? `מחובר לענן: ${cloud.user?.email || state.profile} (סנכרון חי פעיל)` : 'מצב מקומי פעיל — הזן הגדרות Firebase לסנכרון ענן.';
+    }
+
+    async function initFirebaseIfConfigured() {
+      hydrateFirebaseInputs();
+      const cfg = loadFirebaseConfig();
+      if (!cfg || !cfg.apiKey || !cfg.projectId || !cfg.appId) { updateSyncBadge('מצב מקומי / דמו', 'local'); return; }
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        const app = initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId }, 'litvin-finance-app');
+        cloud.auth = authMod.getAuth(app);
+        cloud.db = fsMod.getFirestore(app);
+        cloud._authMod = authMod;
+        cloud._fsMod = fsMod;
+        cloud.enabled = true;
+        authMod.onAuthStateChanged(cloud.auth, (user) => {
+          const allowed = (cfg.allowedEmails || []).map(e => e.toLowerCase().trim()).filter(Boolean);
+          if (user && allowed.length && !allowed.includes((user.email || '').toLowerCase())) {
+            showToast('החשבון אינו מורשה למשפחת ליטבין');
+            authMod.signOut(cloud.auth);
+            return;
+          }
+          cloud.user = user;
+          if (user) { state.profile = user.email || state.profile; updateSyncBadge('ענן מחובר', 'live'); subscribeFirestoreState(); }
+          else { if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; } updateSyncBadge('ממתין להתחברות Google', 'local'); }
+          renderAll();
+        });
+      } catch (err) { console.error(err); updateSyncBadge('שגיאת ענן — מקומי', 'local'); }
+    }
+
+    function subscribeFirestoreState() {
+      if (!cloud.enabled || !cloud.user || !cloud.db) return;
+      if (cloud.unsub) cloud.unsub();
+      const { doc, onSnapshot, setDoc } = cloud._fsMod;
+      const ref = doc(cloud.db, 'litvin_finance', 'family_budget');
+      cloud.unsub = onSnapshot(ref, (snap) => {
+        if (cloud.saving) return;
+        if (snap.exists()) {
+          const remote = snap.data();
+          if (remote && remote.months) { state = { ...state, ...remote }; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
+        } else { setDoc(ref, { ...state, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {}); }
+      }, () => showToast('שגיאה בסנכרון Firestore'));
+    }
+
+    async function syncStateToCloud() {
+      if (!cloud.enabled || !cloud.user || !cloud.db) return;
+      try {
+        cloud.saving = true;
+        const { doc, setDoc } = cloud._fsMod;
+        await setDoc(doc(cloud.db, 'litvin_finance', 'family_budget'), { ...state, updatedAt: new Date().toISOString(), updatedBy: cloud.user.email }, { merge: true });
+      } catch (e) { console.error(e); }
+      finally { setTimeout(() => { cloud.saving = false; }, 250); }
+    }
+
+    async function saveAndConnectFirebase() {
+      const cfg = {
+        apiKey: document.getElementById('fbApiKey').value.trim(),
+        authDomain: document.getElementById('fbAuthDomain').value.trim(),
+        projectId: document.getElementById('fbProjectId').value.trim(),
+        appId: document.getElementById('fbAppId').value.trim(),
+        allowedEmails: document.getElementById('fbAllowedEmails').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return showToast('מלא apiKey, projectId ו-appId');
+      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+      closeModal('firebaseModal');
+      showToast('הגדרות Firebase נשמרו — טוען חיבור...');
+      await initFirebaseIfConfigured();
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+      cloud.enabled = false;
+      cloud.user = null;
+      updateSyncBadge('מצב מקומי / דמו', 'local');
+      showToast('החיבור לענן נותק');
+    }
+
+    async function signInWithGoogleCloud() {
+      if (!cloud.enabled || !cloud.auth) return showToast('הגדר תחילה Firebase בהגדרות');
+      try {
+        const provider = new cloud._authMod.GoogleAuthProvider();
+        await cloud._authMod.signInWithPopup(cloud.auth, provider);
+        closeModal('authModal');
+        showToast('התחברת בהצלחה עם Google');
+      } catch { showToast('ההתחברות בוטלה או נכשלה'); }
+    }
+
+    async function signOutCloud() {
+      if (cloud.enabled && cloud.auth) await cloud._authMod.signOut(cloud.auth);
+      cloud.user = null;
+      updateSyncBadge('מצב מקומי / דמו', 'local');
+      showToast('התנתקת מהענן');
+    }
+
+    Object.assign(window, {
+      openModal, closeModal, switchTab, changeMonth, openQuickExpenseModal, editItem,
+      saveExpenseForm, deleteItem, togglePaid, parseQuickText, rolloverToNextMonth,
+      openInstallmentModal, editInstallment, saveInstallmentForm, deleteInstallment, toggleInstallmentPaid,
+      advanceInstallmentsMonth, addNewCategoryPrompt, editCategoryBudget, setLocalProfile,
+      previewReceipt, exportCSV, exportBackupJSON, importBackupJSON, installPwaHint,
+      saveAndConnectFirebase, clearFirebaseConfig, signInWithGoogleCloud, signOutCloud
+    });
+
+    initDynamicPwa();
+    renderAll();
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
