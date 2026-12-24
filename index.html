@@ -102,8 +102,16 @@
     </aside>
 
     <main class="flex-1 min-w-0 space-y-5 pb-20 lg:pb-8">
-      <!-- Top 7-Card Budget Strip (Replaces old alert stack visually) -->
-      <div id="litvinTopBudgetStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 no-print"></div>
+      <!-- Top 7-Card Budget Strip -->
+      <div class="space-y-2 no-print">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-600">תקציבים ויתרות לחודש</span>
+          <button type="button" onclick="openStripBudgetsModal()" class="text-xs font-bold text-[#0f2342] bg-white border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl">
+            ⚙️ הגדר תקציב לכרטיסיות
+          </button>
+        </div>
+        <div id="litvinTopBudgetStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3"></div>
+      </div>
       <div id="alertsContainer" class="hidden space-y-2 no-print"></div>
 
       <!-- Quick Natural-Language Entry Bar -->
@@ -298,6 +306,52 @@
     <button onclick="switchTab('installments')" class="flex flex-col items-center text-[11px] font-semibold text-rose-700 px-2 py-1">💳<span>אשראי</span></button>
     <button onclick="switchTab('reports')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 px-2 py-1">📈<span>דוחות</span></button>
   </nav>
+
+  <!-- Strip Budgets Modal -->
+  <div id="stripBudgetsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <h3 id="stripBudgetsTitle" class="font-extrabold text-lg text-[#0f2342]">תקציב חודשי לכרטיסיות</h3>
+        <button onclick="closeModal('stripBudgetsModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <form onsubmit="saveStripBudgetsForm(event)" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">אישיות גלית (₪)</label>
+            <input id="sbGalit" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">אישיות יבגני (₪)</label>
+            <input id="sbYevgeny" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">בילוי זוגי (₪)</label>
+            <input id="sbLeisure" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">אוכל וסופרים (₪)</label>
+            <input id="sbFood" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">דלק (₪)</label>
+            <input id="sbFuel" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">הוצאות חריגות (₪)</label>
+            <input id="sbExtra" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 pt-1">
+          <input id="sbSyncCategories" type="checkbox" checked />
+          סנכרן גם את תקציבי הקטגוריות (אוכל ובילויים)
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-[#0f2342] text-white font-bold py-2.5 rounded-xl">שמור לחודש</button>
+          <button type="button" onclick="closeModal('stripBudgetsModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Expense Modal -->
   <div id="expenseModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
@@ -590,7 +644,7 @@ service cloud.firestore {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months) {
-            if (!parsed.budgetAllocations) parsed.budgetAllocations = { '2026-12': { fuel: 0, extraordinary: 0 }, '2027-01': { fuel: 0, extraordinary: 0 } };
+            if (!parsed.budgetAllocations) parsed.budgetAllocations = {};
             return parsed;
           }
         }
@@ -602,7 +656,7 @@ service cloud.firestore {
         months: SEED_MONTHS,
         installments: DEFAULT_INSTALLMENTS,
         extraBalances: DEFAULT_EXTRA_BALANCES,
-        budgetAllocations: { '2026-12': { fuel: 0, extraordinary: 0 }, '2027-01': { fuel: 0, extraordinary: 0 } },
+        budgetAllocations: {},
         auditLog: [
           { id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'ייבוא מאומת של הוצאות דצבמר.xlsx (ללא כפילויות)' }
         ]
@@ -663,6 +717,63 @@ service cloud.firestore {
       return state.installments.filter(c => c.status === 'active' && c.current <= c.total);
     }
 
+    function getMonthStripAllocations(month = state.currentMonth) {
+      state.budgetAllocations = state.budgetAllocations || {};
+      if (!state.budgetAllocations[month]) {
+        const budgetByName = Object.fromEntries((state.categories || []).map(c => [c.name, Number(c.budget) || 0]));
+        const personalHalf = (budgetByName['הוצאות אישיות וטיפוח'] || 0) / 2;
+        state.budgetAllocations[month] = {
+          galit: personalHalf,
+          yevgeny: personalHalf,
+          leisure: budgetByName['מסעדות ובילויים'] || 0,
+          food: budgetByName['מזון ומשק בית'] || 0,
+          fuel: 0,
+          extraordinary: 0
+        };
+      }
+      return state.budgetAllocations[month];
+    }
+
+    function openStripBudgetsModal(focusFieldId) {
+      const month = state.currentMonth || '2026-12';
+      const a = getMonthStripAllocations(month);
+      document.getElementById('stripBudgetsTitle').textContent = `תקציב חודשי לכרטיסיות (${month})`;
+      document.getElementById('sbGalit').value = a.galit ?? 0;
+      document.getElementById('sbYevgeny').value = a.yevgeny ?? 0;
+      document.getElementById('sbLeisure').value = a.leisure ?? 0;
+      document.getElementById('sbFood').value = a.food ?? 0;
+      document.getElementById('sbFuel').value = a.fuel ?? 0;
+      document.getElementById('sbExtra').value = a.extraordinary ?? 0;
+      openModal('stripBudgetsModal');
+      if (focusFieldId) setTimeout(() => document.getElementById(focusFieldId)?.focus(), 50);
+    }
+
+    function saveStripBudgetsForm(e) {
+      e.preventDefault();
+      const month = state.currentMonth || '2026-12';
+      const nextAlloc = {
+        galit: Number(document.getElementById('sbGalit').value) || 0,
+        yevgeny: Number(document.getElementById('sbYevgeny').value) || 0,
+        leisure: Number(document.getElementById('sbLeisure').value) || 0,
+        food: Number(document.getElementById('sbFood').value) || 0,
+        fuel: Number(document.getElementById('sbFuel').value) || 0,
+        extraordinary: Number(document.getElementById('sbExtra').value) || 0
+      };
+      state.budgetAllocations = state.budgetAllocations || {};
+      state.budgetAllocations[month] = nextAlloc;
+
+      if (document.getElementById('sbSyncCategories')?.checked) {
+        const foodCat = state.categories.find(c => c.name === 'מזון ומשק בית');
+        const leisureCat = state.categories.find(c => c.name === 'מסעדות ובילויים');
+        if (foodCat) foodCat.budget = nextAlloc.food;
+        if (leisureCat) leisureCat.budget = nextAlloc.leisure;
+      }
+
+      closeModal('stripBudgetsModal');
+      saveState(`עדכון תקציב חודשי ל-6 הכרטיסיות (${month})`);
+      showToast('תקציבי הכרטיסיות נשמרו');
+    }
+
     function computeMonthSummary(month = state.currentMonth) {
       const items = getMonthItems(month);
       const activeCC = getActiveInstallments();
@@ -686,14 +797,16 @@ service cloud.firestore {
       const month = state.currentMonth || '2026-12';
       const summary = computeMonthSummary(month);
       const items = getMonthItems(month).filter(i => i.type !== 'income');
-      const budgetByName = Object.fromEntries((state.categories || []).map(c => [c.name, Number(c.budget) || 0]));
-      const alloc = (state.budgetAllocations && state.budgetAllocations[month]) || { fuel: 0, extraordinary: 0 };
+      const alloc = getMonthStripAllocations(month);
 
       const barClass = (pct) => pct > 100 ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
-      const makeCard = ({ title, main, sub, pct, color }) => `
+      const makeCard = ({ title, main, sub, pct, color, editInputId }) => `
         <div class="glass-card rounded-2xl p-3 flex flex-col justify-between gap-2">
           <div>
-            <div class="text-[11px] font-bold text-slate-500 truncate">${title}</div>
+            <div class="flex items-center justify-between gap-1">
+              <div class="text-[11px] font-bold text-slate-500 truncate">${title}</div>
+              ${editInputId ? `<button type="button" onclick="openStripBudgetsModal('${editInputId}')" class="text-[11px] text-slate-400 hover:text-[#0f2342]" title="ערוך תקציב חודשי">✎</button>` : ''}
+            </div>
             <div class="text-base font-extrabold text-[#0f2342] mt-0.5">${main}</div>
             <div class="text-[11px] text-slate-500 mt-0.5 truncate">${sub}</div>
           </div>
@@ -703,7 +816,6 @@ service cloud.firestore {
         </div>
       `;
 
-      const personalHalf = (budgetByName['הוצאות אישיות וטיפוח'] || 0) / 2;
       const sumBucket = (predicate, budget) => {
         const spent = items.filter(predicate).reduce((s, i) => s + Number(i.amount || 0), 0);
         const hasBudget = Number(budget) > 0;
@@ -717,10 +829,10 @@ service cloud.firestore {
         };
       };
 
-      const galit = sumBucket(i => i.category === 'הוצאות אישיות וטיפוח' && i.buyer === 'גלית', personalHalf);
-      const yevgeny = sumBucket(i => i.category === 'הוצאות אישיות וטיפוח' && i.buyer === 'יבגני', personalHalf);
-      const leisure = sumBucket(i => i.category === 'מסעדות ובילויים', budgetByName['מסעדות ובילויים'] || 0);
-      const food = sumBucket(i => i.category === 'מזון ומשק בית', budgetByName['מזון ומשק בית'] || 0);
+      const galit = sumBucket(i => i.category === 'הוצאות אישיות וטיפוח' && i.buyer === 'גלית', alloc.galit || 0);
+      const yevgeny = sumBucket(i => i.category === 'הוצאות אישיות וטיפוח' && i.buyer === 'יבגני', alloc.yevgeny || 0);
+      const leisure = sumBucket(i => i.category === 'מסעדות ובילויים', alloc.leisure || 0);
+      const food = sumBucket(i => i.category === 'מזון ומשק בית', alloc.food || 0);
       const fuel = sumBucket(i => i.category === 'רכב ותחבורה' && String(i.desc || '').includes('דלק'), alloc.fuel || 0);
       const extra = sumBucket(i => !!(i.extraordinary || i.isExtraordinary), alloc.extraordinary || 0);
 
@@ -733,12 +845,12 @@ service cloud.firestore {
           pct: balPct,
           color: summary.balance < 0 ? 'bg-rose-600' : 'bg-emerald-600'
         }),
-        makeCard({ title: 'ניצול אישיות גלית', ...galit }),
-        makeCard({ title: 'ניצול אישיות יבגני', ...yevgeny }),
-        makeCard({ title: 'ניצול בילוי זוגי', ...leisure }),
-        makeCard({ title: 'ניצול אוכל וסופרים', ...food }),
-        makeCard({ title: 'ניצול דלק', ...fuel }),
-        makeCard({ title: 'הוצאות חריגות', ...extra })
+        makeCard({ title: 'ניצול אישיות גלית', ...galit, editInputId: 'sbGalit' }),
+        makeCard({ title: 'ניצול אישיות יבגני', ...yevgeny, editInputId: 'sbYevgeny' }),
+        makeCard({ title: 'ניצול בילוי זוגי', ...leisure, editInputId: 'sbLeisure' }),
+        makeCard({ title: 'ניצול אוכל וסופרים', ...food, editInputId: 'sbFood' }),
+        makeCard({ title: 'ניצול דלק', ...fuel, editInputId: 'sbFuel' }),
+        makeCard({ title: 'הוצאות חריגות', ...extra, editInputId: 'sbExtra' })
       ];
       el.innerHTML = cards.join('');
     }
@@ -1168,6 +1280,10 @@ service cloud.firestore {
           added++;
         }
       });
+      state.budgetAllocations = state.budgetAllocations || {};
+      if (state.budgetAllocations['2026-12'] && !state.budgetAllocations[nextMonth]) {
+        state.budgetAllocations[nextMonth] = { ...state.budgetAllocations['2026-12'] };
+      }
       state.currentMonth = nextMonth;
       saveState(`העברת ${added} תנועות קבועות/הכנסות ל-${nextMonth} ללא כפילויות`);
       showToast(`הועברו ${added} תנועות לינואר 2027`);
@@ -1422,6 +1538,7 @@ service cloud.firestore {
           const remote = snap.data();
           if (remote && remote.months) {
             state = { ...state, ...remote };
+            if (!state.budgetAllocations) state.budgetAllocations = {};
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
           }
@@ -1442,55 +1559,3 @@ service cloud.firestore {
     }
     async function saveAndConnectFirebase() {
       const cfg = {
-        apiKey: document.getElementById('fbApiKey').value.trim(),
-        authDomain: document.getElementById('fbAuthDomain').value.trim(),
-        projectId: document.getElementById('fbProjectId').value.trim(),
-        appId: document.getElementById('fbAppId').value.trim(),
-        allowedEmails: document.getElementById('fbAllowedEmails').value.split(',').map(s => s.trim()).filter(Boolean)
-      };
-      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return showToast('מלא apiKey, projectId ו-appId');
-      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
-      closeModal('firebaseModal');
-      showToast('הגדרות Firebase נשמרו — טוען חיבור...');
-      await initFirebaseIfConfigured();
-    }
-    function clearFirebaseConfig() {
-      localStorage.removeItem(FB_CONFIG_KEY);
-      if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
-      cloud.enabled = false;
-      cloud.user = null;
-      updateSyncBadge('מצב מקומי / דמו', 'local');
-      showToast('החיבור לענן נותק');
-    }
-    async function signInWithGoogleCloud() {
-      if (!cloud.enabled || !cloud.auth) return showToast('הגדר תחילה Firebase בהגדרות');
-      try {
-        const provider = new cloud._authMod.GoogleAuthProvider();
-        await cloud._authMod.signInWithPopup(cloud.auth, provider);
-        closeModal('authModal');
-        showToast('התחברת בהצלחה עם Google');
-      } catch { showToast('ההתחברות בוטלה או נכשלה'); }
-    }
-    async function signOutCloud() {
-      if (cloud.enabled && cloud.auth) await cloud._authMod.signOut(cloud.auth);
-      cloud.user = null;
-      updateSyncBadge('מצב מקומי / דמו', 'local');
-      showToast('התנתקת מהענן');
-    }
-
-    Object.assign(window, {
-      openModal, closeModal, switchTab, changeMonth, openQuickExpenseModal, editItem,
-      saveExpenseForm, deleteItem, togglePaid, parseQuickText, rolloverToNextMonth,
-      copyVariableToNextMonth, openInstallmentModal, editInstallment, saveInstallmentForm,
-      toggleInstallmentPaid, deleteInstallment, advanceInstallmentsMonth, addNewCategoryPrompt,
-      editCategoryBudget, setLocalProfile, previewReceipt, exportCSV, exportBackupJSON,
-      importBackupJSON, installPwaHint, saveAndConnectFirebase, clearFirebaseConfig,
-      signInWithGoogleCloud, signOutCloud
-    });
-
-    initDynamicPwa();
-    renderAll();
-    initFirebaseIfConfigured();
-  </script>
-</body>
-</html>
