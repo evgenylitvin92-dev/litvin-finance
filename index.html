@@ -38,6 +38,10 @@
       color: #ffffff !important;
       box-shadow: 0 6px 16px -4px rgba(15, 35, 66, 0.35);
     }
+    .subtab-active {
+      background: #0f2342;
+      color: #ffffff;
+    }
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     @media print {
@@ -67,8 +71,11 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <select id="monthSelector" onchange="changeMonth(this.value)" class="bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none">
+          <option value="2026-11" class="text-slate-900">נובמבר 2026</option>
           <option value="2026-12" class="text-slate-900">דצמבר 2026</option>
           <option value="2027-01" class="text-slate-900">ינואר 2027</option>
+          <option value="2027-02" class="text-slate-900">פברואר 2027</option>
+          <option value="2027-03" class="text-slate-900">מרץ 2027</option>
         </select>
 
         <button onclick="openQuickExpenseModal()" class="bg-amber-400 hover:bg-amber-300 text-[#0f2342] font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm shadow transition flex items-center gap-1">
@@ -128,6 +135,20 @@
       <section id="tab-dashboard" class="tab-panel space-y-5">
         <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
 
+        <!-- Planned vs Actual Variable Topics -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-[#0f2342] text-base sm:text-lg">תכנון מול ביצוע — הוצאות משתנות לפי נושא</h2>
+              <p class="text-xs text-slate-500">הקצה תקציב לכל נושא (למשל סופר 3,000 ₪) והזן קניות בפועל כדי לראות יתרה או חריגה בזמן אמת.</p>
+            </div>
+            <button type="button" onclick="switchTab('recurring')" class="text-xs font-bold text-[#0f2342] bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl">
+              קבועות והכנסות ←
+            </button>
+          </div>
+          <div id="plannedVsActualGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </div>
+
         <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-6">
             <div>
@@ -173,8 +194,8 @@
         </div>
       </section>
 
-      <!-- TAB 2: TRANSACTIONS -->
-      <section id="tab-transactions" class="tab-panel hidden space-y-4">
+      <!-- TAB 2: TRANSACTIONS (Separated Tables: Income -> Fixed -> Variable) -->
+      <section id="tab-transactions" class="tab-panel hidden space-y-5">
         <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
           <input id="txSearch" oninput="renderTransactions()" type="text" placeholder="חיפוש תיאור או קטגוריה..." class="flex-1 min-w-[180px] rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <select id="txTypeFilter" onchange="renderTransactions()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
@@ -182,7 +203,6 @@
             <option value="income">הכנסות</option>
             <option value="fixed">הוצאות קבועות</option>
             <option value="variable">הוצאות משתנות</option>
-            <option value="installment">תשלומי אשראי</option>
           </select>
           <select id="txBuyerFilter" onchange="renderTransactions()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
             <option value="all">כולם</option>
@@ -192,44 +212,125 @@
           </select>
         </div>
 
-        <div class="glass-card rounded-2xl overflow-hidden">
+        <!-- 1. Income Table -->
+        <div id="txIncomeSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-emerald-600">
+          <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
+            <h3 class="font-extrabold text-emerald-900 text-sm sm:text-base">1. הכנסות</h3>
+            <span id="txIncomeTotal" class="text-xs sm:text-sm font-extrabold text-emerald-800">₪0</span>
+          </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="w-full text-sm text-right">
               <thead class="bg-slate-100/80 text-slate-600 text-xs">
                 <tr>
                   <th class="p-3">סטטוס</th>
-                  <th class="p-3">סוג</th>
                   <th class="p-3">קטגוריה</th>
                   <th class="p-3">תיאור</th>
                   <th class="p-3">מבצע</th>
                   <th class="p-3">אמצעי</th>
-                  <th class="p-3">סכום</th>
+                  <th class="p-3">סכום (₪)</th>
                   <th class="p-3 no-print">פעולות</th>
                 </tr>
               </thead>
-              <tbody id="transactionsBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="txIncomeBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Fixed Expenses Table -->
+        <div id="txFixedSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-blue-700">
+          <div class="px-4 py-3 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between">
+            <h3 class="font-extrabold text-blue-950 text-sm sm:text-base">2. הוצאות קבועות</h3>
+            <span id="txFixedTotal" class="text-xs sm:text-sm font-extrabold text-blue-900">₪0</span>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100/80 text-slate-600 text-xs">
+                <tr>
+                  <th class="p-3">סטטוס</th>
+                  <th class="p-3">קטגוריה</th>
+                  <th class="p-3">תיאור</th>
+                  <th class="p-3">מבצע</th>
+                  <th class="p-3">אמצעי</th>
+                  <th class="p-3">סכום (₪)</th>
+                  <th class="p-3 no-print">פעולות</th>
+                </tr>
+              </thead>
+              <tbody id="txFixedBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Variable Expenses Table -->
+        <div id="txVariableSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-amber-500">
+          <div class="px-4 py-3 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between">
+            <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">3. הוצאות משתנות (תכנון מול ביצוע)</h3>
+            <span id="txVariableTotal" class="text-xs sm:text-sm font-extrabold text-amber-900">₪0</span>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100/80 text-slate-600 text-xs">
+                <tr>
+                  <th class="p-3">סטטוס</th>
+                  <th class="p-3">קטגוריה</th>
+                  <th class="p-3">נושא / תיאור</th>
+                  <th class="p-3">תכנון</th>
+                  <th class="p-3">מבצע</th>
+                  <th class="p-3">אמצעי</th>
+                  <th class="p-3">ביצוע (₪)</th>
+                  <th class="p-3 no-print">פעולות</th>
+                </tr>
+              </thead>
+              <tbody id="txVariableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: RECURRING -->
+      <!-- TAB 3: RECURRING & INCOME (Sub-tabs + Copy from Previous & Next Month) -->
       <section id="tab-recurring" class="tab-panel hidden space-y-4">
-        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-extrabold text-[#0f2342] text-lg">ניהול הוצאות והכנסות קבועות + העתקת משתנות</h2>
-            <p class="text-xs text-slate-500">העברה אוטומטית לחודש הבא עם מניעת כפילויות, וכן העתקת הוצאות משתנות כתחזית לעריכה.</p>
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-extrabold text-[#0f2342] text-lg">קבועות והכנסות + תכנון משתנות</h2>
+              <p class="text-xs text-slate-500">קבועות והכנסות מועתקות עם הסכום שלהן. משתנות מועתקות כנושא + תכנון, עם ביצוע 0 ₪ להזנה ידנית בעת קנייה.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-subtab="fixed" onclick="switchRecurringSubTab('fixed')" class="rec-subtab subtab-active px-3 py-1.5 rounded-lg text-xs font-bold">הוצאות קבועות</button>
+              <button type="button" data-subtab="income" onclick="switchRecurringSubTab('income')" class="rec-subtab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700">הכנסות</button>
+              <button type="button" data-subtab="variable" onclick="switchRecurringSubTab('variable')" class="rec-subtab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700">משתנות (תכנון 0)</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="rolloverToNextMonth()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
-              העבר קבועות לינואר 2027
+
+          <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+            <button onclick="copyFixedFromPrevMonth()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              ← העתק קבועות והכנסות מחודש קודם
             </button>
-            <button onclick="copyVariableToNextMonth()" class="bg-amber-500 hover:bg-amber-600 text-[#0f2342] font-extrabold px-4 py-2.5 rounded-xl text-sm">
-              העתק משתנות כצפויות לינואר 2027
+            <button onclick="copyVariableTopicsFromPrevMonth()" class="bg-amber-500 hover:bg-amber-600 text-[#0f2342] font-extrabold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              ← העתק נושאי משתנות מחודש קודם (ביצוע 0)
+            </button>
+            <button onclick="rolloverFixedToNextMonth()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              העתק קבועות והכנסות לחודש הבא →
+            </button>
+            <button onclick="copyVariableTopicsToNextMonth()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              העתק נושאי משתנות לחודש הבא (ביצוע 0) →
             </button>
           </div>
         </div>
-        <div id="recurringGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <div id="rec-panel-fixed" class="rec-panel space-y-2">
+          <h3 class="font-extrabold text-blue-950 text-sm">הוצאות קבועות</h3>
+          <div id="recurringFixedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="rec-panel-income" class="rec-panel hidden space-y-2">
+          <h3 class="font-extrabold text-emerald-900 text-sm">הכנסות</h3>
+          <div id="recurringIncomeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="rec-panel-variable" class="rec-panel hidden space-y-2">
+          <h3 class="font-extrabold text-amber-950 text-sm">נושאי הוצאות משתנות (תכנון ידני + הזנת קנייה בפועל)</h3>
+          <div id="variablePlanningGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
       </section>
 
       <!-- TAB 4: INSTALLMENTS -->
@@ -362,7 +463,7 @@
       </div>
       <form onsubmit="saveExpenseForm(event)" class="space-y-3 text-sm">
         <input type="hidden" id="expId" />
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">סוג</label>
             <select id="expType" class="w-full rounded-xl border border-slate-200 px-3 py-2">
@@ -372,8 +473,12 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">סכום (₪)</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">ביצוע בפועל (₪)</label>
             <input id="expAmount" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">תכנון / הקצאה (₪)</label>
+            <input id="expPlanned" type="number" step="0.01" placeholder="אופציונלי" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -391,7 +496,7 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">תיאור קצר</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">תיאור / נושא (למשל: סופר, דלק, בילוי)</label>
           <input id="expDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -571,48 +676,48 @@ service cloud.firestore {
     const SEED_MONTHS = {
       '2026-12': {
         items: [
-          { id: 'inc-1', type: 'income', category: 'הכנסות', desc: 'שכר יבגני', amount: 20000, buyer: 'יבגני', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'inc-2', type: 'income', category: 'הכנסות', desc: 'שכר גלית', amount: 10200, buyer: 'גלית', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'inc-3', type: 'income', category: 'הכנסות', desc: 'קצבת ילדים', amount: 260, buyer: 'משותף', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-1', type: 'fixed', category: 'מנויים ותקשורת', desc: 'טלפון נייד', amount: 40, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-2', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תשתית אנטרנט', amount: 113, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-5', type: 'fixed', category: 'דיור ומשכנתא', desc: 'מים וביוב', amount: 288, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-6', type: 'fixed', category: 'דיור ומשכנתא', desc: 'משכנתא', amount: 6000, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: true },
-          { id: 'fix-7', type: 'fixed', category: 'דיור ומשכנתא', desc: 'ועד בית/ מיסי ישוב', amount: 280, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-8', type: 'fixed', category: 'דיור ומשכנתא', desc: 'שכר דירה', amount: 4500, buyer: 'משותף', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-9', type: 'fixed', category: 'ילדים וחינוך', desc: 'גן יולי (חייבים 800 שח)', amount: 1929, buyer: 'משותף', method: 'העברה בנקאית', paid: false, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-10', type: 'fixed', category: 'ילדים וחינוך', desc: 'חוג אליאנה', amount: 370, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-11', type: 'fixed', category: 'ילדים וחינוך', desc: 'צהרון אליאנה', amount: 900, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-12', type: 'fixed', category: 'ביטוחים', desc: 'קופ"ח ביטוח משלים', amount: 899, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-13', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח רפואי פרטי', amount: 340, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-14', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח שיניים', amount: 115, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-15', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח דירה', amount: 61, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-16', type: 'fixed', category: 'רכב ותחבורה', desc: 'טיפול ורישוי רכב', amount: 1564, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'yearly', active: true, highlight: false },
-          { id: 'fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 107, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-20', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'תספורת יבגני', amount: 140, buyer: 'יבגני', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-21', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'קרם יבגני', amount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-22', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'ציפורניים', amount: 380, buyer: 'גלית', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-23', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GEMINI', amount: 74, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-26', type: 'fixed', category: 'מנויים ותקשורת', desc: 'NETFLIX', amount: 34, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-27', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תמי4', amount: 42, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-28', type: 'fixed', category: 'הלוואות והתחייבויות', desc: 'הלוואה', amount: 1666, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-29', type: 'fixed', category: 'חסכונות והשקעות', desc: 'חסכון ילדים', amount: 1000, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'var-1', type: 'variable', category: 'בריאות', desc: 'סופר פארם', amount: 666, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-2', type: 'variable', category: 'בריאות', desc: 'יבגני ויטמינים', amount: 240, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 3760, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-4', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'יבגני הוצאות אישיות', amount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-5', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'גלית הוצאות אישיות', amount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: true },
-          { id: 'var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 250, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 890, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: false },
-          { id: 'var-8', type: 'variable', category: 'מסעדות ובילויים', desc: 'טיול קורס', amount: 150, buyer: 'משותף', method: 'מזומן', paid: false, highlight: false },
-          { id: 'var-9', type: 'variable', category: 'רכב ותחבורה', desc: 'רכב דלק', amount: 1022, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-10', type: 'variable', category: 'ביגוד והנעלה', desc: 'מעיל גלית', amount: 593, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-11', type: 'variable', category: 'חיות מחמד', desc: 'חתול', amount: 150, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-12', type: 'variable', category: 'חופשות ונסיעות', desc: 'חול', amount: 6100, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: true }
+          { id: 'inc-1', type: 'income', category: 'הכנסות', desc: 'שכר יבגני', amount: 20000, plannedAmount: 20000, buyer: 'יבגני', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'inc-2', type: 'income', category: 'הכנסות', desc: 'שכר גלית', amount: 10200, plannedAmount: 10200, buyer: 'גלית', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'inc-3', type: 'income', category: 'הכנסות', desc: 'קצבת ילדים', amount: 260, plannedAmount: 260, buyer: 'משותף', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-1', type: 'fixed', category: 'מנויים ותקשורת', desc: 'טלפון נייד', amount: 40, plannedAmount: 40, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-2', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תשתית אנטרנט', amount: 113, plannedAmount: 113, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-5', type: 'fixed', category: 'דיור ומשכנתא', desc: 'מים וביוב', amount: 288, plannedAmount: 288, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-6', type: 'fixed', category: 'דיור ומשכנתא', desc: 'משכנתא', amount: 6000, plannedAmount: 6000, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: true },
+          { id: 'fix-7', type: 'fixed', category: 'דיור ומשכנתא', desc: 'ועד בית/ מיסי ישוב', amount: 280, plannedAmount: 280, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-8', type: 'fixed', category: 'דיור ומשכנתא', desc: 'שכר דירה', amount: 4500, plannedAmount: 4500, buyer: 'משותף', method: 'העברה בנקאית', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-9', type: 'fixed', category: 'ילדים וחינוך', desc: 'גן יולי (חייבים 800 שח)', amount: 1929, plannedAmount: 1929, buyer: 'משותף', method: 'העברה בנקאית', paid: false, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-10', type: 'fixed', category: 'ילדים וחינוך', desc: 'חוג אליאנה', amount: 370, plannedAmount: 370, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-11', type: 'fixed', category: 'ילדים וחינוך', desc: 'צהרון אליאנה', amount: 900, plannedAmount: 900, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-12', type: 'fixed', category: 'ביטוחים', desc: 'קופ"ח ביטוח משלים', amount: 899, plannedAmount: 899, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-13', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח רפואי פרטי', amount: 340, plannedAmount: 340, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-14', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח שיניים', amount: 115, plannedAmount: 115, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-15', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח דירה', amount: 61, plannedAmount: 61, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-16', type: 'fixed', category: 'רכב ותחבורה', desc: 'טיפול ורישוי רכב', amount: 1564, plannedAmount: 1564, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'yearly', active: true, highlight: false },
+          { id: 'fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, plannedAmount: 355, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, plannedAmount: 46, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 107, plannedAmount: 107, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-20', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'תספורת יבגני', amount: 140, plannedAmount: 140, buyer: 'יבגני', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-21', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'קרם יבגני', amount: 200, plannedAmount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-22', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'ציפורניים', amount: 380, plannedAmount: 380, buyer: 'גלית', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-23', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GEMINI', amount: 74, plannedAmount: 74, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, plannedAmount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, plannedAmount: 31, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-26', type: 'fixed', category: 'מנויים ותקשורת', desc: 'NETFLIX', amount: 34, plannedAmount: 34, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-27', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תמי4', amount: 42, plannedAmount: 42, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-28', type: 'fixed', category: 'הלוואות והתחייבויות', desc: 'הלוואה', amount: 1666, plannedAmount: 1666, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-29', type: 'fixed', category: 'חסכונות והשקעות', desc: 'חסכון ילדים', amount: 1000, plannedAmount: 1000, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'var-1', type: 'variable', category: 'בריאות', desc: 'סופר פארם', amount: 666, plannedAmount: 666, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-2', type: 'variable', category: 'בריאות', desc: 'יבגני ויטמינים', amount: 240, plannedAmount: 240, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 3760, plannedAmount: 3760, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-4', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'יבגני הוצאות אישיות', amount: 170, plannedAmount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-5', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'גלית הוצאות אישיות', amount: 939, plannedAmount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: true },
+          { id: 'var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 250, plannedAmount: 250, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 890, plannedAmount: 890, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: false },
+          { id: 'var-8', type: 'variable', category: 'מסעדות ובילויים', desc: 'טיול קורס', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'מזומן', paid: false, highlight: false },
+          { id: 'var-9', type: 'variable', category: 'רכב ותחבורה', desc: 'רכב דלק', amount: 1022, plannedAmount: 1022, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-10', type: 'variable', category: 'ביגוד והנעלה', desc: 'מעיל גלית', amount: 593, plannedAmount: 593, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-11', type: 'variable', category: 'חיות מחמד', desc: 'חתול', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-12', type: 'variable', category: 'חופשות ונסיעות', desc: 'חול', amount: 6100, plannedAmount: 6100, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: true }
         ]
       }
     };
@@ -637,6 +742,7 @@ service cloud.firestore {
     let state = loadState();
     let charts = {};
     let cloud = { enabled: false, auth: null, db: null, user: null, unsub: null, saving: false };
+    let activeRecSubTab = 'fixed';
 
     function loadState() {
       try {
@@ -701,6 +807,35 @@ service cloud.firestore {
         btn.classList.toggle('nav-active', btn.dataset.tab === tabName);
       });
       renderAll();
+    }
+
+    function switchRecurringSubTab(sub) {
+      activeRecSubTab = sub;
+      document.querySelectorAll('.rec-subtab').forEach(b => {
+        const isActive = b.dataset.subtab === sub;
+        b.classList.toggle('subtab-active', isActive);
+        b.classList.toggle('text-slate-700', !isActive);
+      });
+      document.querySelectorAll('.rec-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('rec-panel-' + sub)?.classList.remove('hidden');
+    }
+
+    function shiftMonthKey(monthStr, deltaMonths) {
+      const [y, m] = String(monthStr || '2026-12').split('-').map(Number);
+      const d = new Date(y || 2026, (m || 12) - 1 + deltaMonths, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function ensureMonthOption(monthKey) {
+      const sel = document.getElementById('monthSelector');
+      if (!sel) return;
+      if (![...sel.options].some(o => o.value === monthKey)) {
+        const opt = document.createElement('option');
+        opt.value = monthKey;
+        opt.textContent = monthKey;
+        opt.className = 'text-slate-900';
+        sel.appendChild(opt);
+      }
     }
 
     function changeMonth(m) {
@@ -860,12 +995,54 @@ service cloud.firestore {
       el.innerHTML = cards.join('');
     }
 
+    function renderPlannedVsActualDashboard() {
+      const grid = document.getElementById('plannedVsActualGrid');
+      if (!grid) return;
+      const vars = getMonthItems().filter(i => i.type === 'variable');
+      if (!vars.length) {
+        grid.innerHTML = '<div class="text-xs text-slate-500">אין נושאי הוצאות משתנות לחודש זה.</div>';
+        return;
+      }
+      grid.innerHTML = vars.map(item => {
+        const planned = Number(item.plannedAmount ?? item.amount ?? 0);
+        const actual = Number(item.amount || 0);
+        const diff = planned - actual;
+        const isOver = planned > 0 && actual > planned;
+        const pct = planned > 0 ? Math.min(100, Math.round((actual / planned) * 100)) : (actual > 0 ? 100 : 0);
+        const barColor = isOver ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
+        return `
+          <div class="rounded-2xl border ${isOver ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200/80 bg-slate-50/50'} p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-[#0f2342] text-sm truncate">${item.desc}</div>
+                <div class="text-[11px] text-slate-500">${item.category} · ${item.buyer}</div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="editItemPlanned('${item.id}')" class="text-[11px] px-2 py-1 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100">תכנון</button>
+                <button type="button" onclick="addPurchaseToItem('${item.id}')" class="text-[11px] px-2 py-1 rounded-lg bg-[#0f2342] text-white font-bold hover:bg-[#1a365d]">+ קנייה</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span>הוקצב: <strong>${fmtILS(planned)}</strong></span>
+              <span>בוצע: <strong>${fmtILS(actual)}</strong></span>
+              <span class="${isOver ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">${planned > 0 ? (isOver ? `חריגה ${fmtILS(Math.abs(diff))}` : `נותר ${fmtILS(diff)}`) : 'ללא תכנון'}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full ${barColor}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderAll() {
+      ensureMonthOption(state.currentMonth);
       document.getElementById('monthSelector').value = state.currentMonth;
       document.getElementById('userLabel').textContent = state.profile + ' (ליטבין)';
       renderTopBudgetStrip();
       renderAlerts();
       renderDashboard();
+      renderPlannedVsActualDashboard();
       renderTransactions();
       renderRecurring();
       renderInstallments();
@@ -900,7 +1077,7 @@ service cloud.firestore {
       const kpis = [
         { label: 'הכנסות חודשיות', val: fmtILS(s.income), color: 'text-emerald-700', border: 'border-emerald-500' },
         { label: 'הוצאות קבועות', val: fmtILS(s.fixed), color: 'text-[#0f2342]', border: 'border-blue-600' },
-        { label: 'הוצאות משתנות', val: fmtILS(s.variable), color: 'text-amber-700', border: 'border-amber-500' },
+        { label: 'הוצאות משתנות (ביצוע)', val: fmtILS(s.variable), color: 'text-amber-700', border: 'border-amber-500' },
         { label: 'תשלומי אשראי (חודשי)', val: fmtILS(s.creditMonthly), color: 'text-rose-700', border: 'border-rose-600' },
         { label: 'יתרה חודשית', val: fmtILS(s.balance), color: s.balance < 0 ? 'text-rose-700' : 'text-emerald-700', border: s.balance < 0 ? 'border-rose-600' : 'border-emerald-600' },
         { label: 'שולם בפועל', val: fmtILS(s.paidExpenses), color: 'text-emerald-800', border: 'border-emerald-400' },
@@ -964,7 +1141,7 @@ service cloud.firestore {
       charts.comp = new Chart(document.getElementById('comparisonChart'), {
         type: 'bar',
         data: {
-          labels: ['אוקטובר 2026', 'נובמבר 2026', 'דצמבר 2026 (נוכחי)'],
+          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (נוכחי)`],
           datasets: [
             { label: 'הכנסות', data: [29800, 30460, summary.income], backgroundColor: '#10b981', borderRadius: 8 },
             { label: 'הוצאות', data: [37200, 39100, summary.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
@@ -978,45 +1155,87 @@ service cloud.firestore {
       const q = (document.getElementById('txSearch').value || '').trim().toLowerCase();
       const typeF = document.getElementById('txTypeFilter').value;
       const buyerF = document.getElementById('txBuyerFilter').value;
-      const rows = getMonthItems().filter(i => {
-        if (typeF !== 'all' && i.type !== typeF) return false;
+      const filtered = getMonthItems().filter(i => {
         if (buyerF !== 'all' && i.buyer !== buyerF) return false;
         if (q && !(i.desc.toLowerCase().includes(q) || i.category.toLowerCase().includes(q))) return false;
         return true;
       });
-      const typeBadge = {
-        income: 'bg-emerald-100 text-emerald-800',
-        fixed: 'bg-blue-100 text-blue-800',
-        variable: 'bg-amber-100 text-amber-800',
-        installment: 'bg-rose-100 text-rose-800'
-      };
-      const typeLabel = { income: 'הכנסה', fixed: 'קבועה', variable: 'משתנה', installment: 'אשראי' };
-      document.getElementById('transactionsBody').innerHTML = rows.map(i => `
-        <tr class="${i.highlight ? 'bg-rose-50/70' : ''}">
-          <td class="p-3"><button onclick="togglePaid('${i.id}')" class="text-xs px-2.5 py-1 rounded-full font-bold ${i.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${i.paid ? 'שולם' : 'טרם שולם'}</button></td>
-          <td class="p-3"><span class="text-xs px-2 py-0.5 rounded-full font-semibold ${typeBadge[i.type]}">${typeLabel[i.type]}</span></td>
+
+      const incomes = filtered.filter(i => i.type === 'income');
+      const fixeds = filtered.filter(i => i.type === 'fixed');
+      const variables = filtered.filter(i => i.type === 'variable');
+
+      document.getElementById('txIncomeSection').classList.toggle('hidden', typeF !== 'all' && typeF !== 'income');
+      document.getElementById('txFixedSection').classList.toggle('hidden', typeF !== 'all' && typeF !== 'fixed');
+      document.getElementById('txVariableSection').classList.toggle('hidden', typeF !== 'all' && typeF !== 'variable');
+
+      document.getElementById('txIncomeTotal').textContent = fmtILS(incomes.reduce((s, i) => s + Number(i.amount || 0), 0));
+      document.getElementById('txFixedTotal').textContent = fmtILS(fixeds.reduce((s, i) => s + Number(i.amount || 0), 0));
+      document.getElementById('txVariableTotal').textContent = fmtILS(variables.reduce((s, i) => s + Number(i.amount || 0), 0));
+
+      const statusBtn = (i) => `<button onclick="togglePaid('${i.id}')" class="text-xs px-2.5 py-1 rounded-full font-bold ${i.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${i.paid ? 'שולם' : 'טרם שולם'}</button>`;
+      const actionsCell = (i, isVar) => `
+        <td class="p-3 no-print whitespace-nowrap">
+          ${isVar ? `<button onclick="addPurchaseToItem('${i.id}')" class="text-emerald-700 hover:underline text-xs font-bold ml-2">+ קנייה</button>` : ''}
+          <button onclick="editItem('${i.id}')" class="text-indigo-600 hover:underline text-xs font-bold ml-2">עריכה</button>
+          <button onclick="deleteItem('${i.id}')" class="text-rose-600 hover:underline text-xs font-bold">מחיקה</button>
+        </td>
+      `;
+
+      document.getElementById('txIncomeBody').innerHTML = incomes.length ? incomes.map(i => `
+        <tr>
+          <td class="p-3">${statusBtn(i)}</td>
           <td class="p-3 font-medium">${i.category}</td>
-          <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}${i.extraordinary ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">חריגה</span>' : ''}</td>
+          <td class="p-3">${i.desc}</td>
           <td class="p-3">${i.buyer}</td>
           <td class="p-3 text-slate-500">${i.method}</td>
-          <td class="p-3 font-extrabold ${i.type === 'income' ? 'text-emerald-700' : 'text-slate-900'}">${fmtILS(i.amount)}</td>
-          <td class="p-3 no-print whitespace-nowrap">
-            <button onclick="editItem('${i.id}')" class="text-indigo-600 hover:underline text-xs font-bold ml-2">עריכה</button>
-            <button onclick="deleteItem('${i.id}')" class="text-rose-600 hover:underline text-xs font-bold">מחיקה</button>
-          </td>
+          <td class="p-3 font-extrabold text-emerald-700">${fmtILS(i.amount)}</td>
+          ${actionsCell(i, false)}
         </tr>
-      `).join('');
+      `).join('') : '<tr><td colspan="7" class="p-4 text-center text-xs text-slate-400">אין הכנסות תואמות</td></tr>';
+
+      document.getElementById('txFixedBody').innerHTML = fixeds.length ? fixeds.map(i => `
+        <tr class="${i.highlight ? 'bg-rose-50/70' : ''}">
+          <td class="p-3">${statusBtn(i)}</td>
+          <td class="p-3 font-medium">${i.category}</td>
+          <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}</td>
+          <td class="p-3">${i.buyer}</td>
+          <td class="p-3 text-slate-500">${i.method}</td>
+          <td class="p-3 font-extrabold text-slate-900">${fmtILS(i.amount)}</td>
+          ${actionsCell(i, false)}
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="p-4 text-center text-xs text-slate-400">אין הוצאות קבועות תואמות</td></tr>';
+
+      document.getElementById('txVariableBody').innerHTML = variables.length ? variables.map(i => {
+        const planned = Number(i.plannedAmount ?? i.amount ?? 0);
+        const isOver = planned > 0 && Number(i.amount || 0) > planned;
+        return `
+          <tr class="${i.highlight ? 'bg-rose-50/70' : ''}">
+            <td class="p-3">${statusBtn(i)}</td>
+            <td class="p-3 font-medium">${i.category}</td>
+            <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}${i.extraordinary ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">חריגה</span>' : ''}</td>
+            <td class="p-3 text-slate-600">${fmtILS(planned)}</td>
+            <td class="p-3">${i.buyer}</td>
+            <td class="p-3 text-slate-500">${i.method}</td>
+            <td class="p-3 font-extrabold ${isOver ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(i.amount)}</td>
+            ${actionsCell(i, true)}
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="8" class="p-4 text-center text-xs text-slate-400">אין הוצאות משתנות תואמות</td></tr>';
     }
 
     function renderRecurring() {
-      const items = getMonthItems().filter(i => i.type === 'fixed' || i.type === 'income' || i.type === 'variable');
-      const typeLabel = { income: 'הכנסה', fixed: 'קבועה', variable: 'משתנה / צפויה' };
-      document.getElementById('recurringGrid').innerHTML = items.map(i => `
+      const items = getMonthItems();
+      const fixedItems = items.filter(i => i.type === 'fixed');
+      const incomeItems = items.filter(i => i.type === 'income');
+      const vars = items.filter(i => i.type === 'variable');
+
+      const renderSimpleCard = (i, badgeText) => `
         <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 ${i.highlight ? 'border-rose-400 bg-rose-50/40' : ''}">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-bold text-[#0f2342] ${i.highlight ? 'text-rose-700' : ''}">${i.desc}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${typeLabel[i.type] || i.frequency || 'monthly'}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${badgeText}</span>
             </div>
             <div class="text-xs text-slate-500 mt-0.5">${i.category} · ${i.method}</div>
           </div>
@@ -1026,7 +1245,104 @@ service cloud.firestore {
             <button onclick="editItem('${i.id}')" class="text-xs px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200">✎</button>
           </div>
         </div>
-      `).join('');
+      `;
+
+      document.getElementById('recurringFixedGrid').innerHTML = fixedItems.length
+        ? fixedItems.map(i => renderSimpleCard(i, 'קבועה')).join('')
+        : '<div class="text-xs text-slate-500">אין הוצאות קבועות לחודש זה.</div>';
+
+      document.getElementById('recurringIncomeGrid').innerHTML = incomeItems.length
+        ? incomeItems.map(i => renderSimpleCard(i, 'הכנסה')).join('')
+        : '<div class="text-xs text-slate-500">אין הכנסות לחודש זה.</div>';
+
+      document.getElementById('variablePlanningGrid').innerHTML = vars.length ? vars.map(i => {
+        const planned = Number(i.plannedAmount ?? i.amount ?? 0);
+        const actual = Number(i.amount || 0);
+        const isOver = planned > 0 && actual > planned;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 ${isOver ? 'border-rose-300 bg-rose-50/30' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-[#0f2342]">${i.desc}</div>
+                <div class="text-xs text-slate-500">${i.category} · ${i.buyer} · ${i.method}</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="editItemPlanned('${i.id}')" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">ערוך תכנון</button>
+                <button onclick="addPurchaseToItem('${i.id}')" class="text-xs px-2.5 py-1.5 rounded-xl bg-[#0f2342] text-white font-bold">+ הוסף קנייה</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+              <span>תכנון: <strong>${fmtILS(planned)}</strong></span>
+              <span class="${isOver ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">ביצוע: ${fmtILS(actual)}</span>
+              <span>${planned > 0 ? (isOver ? `חריגה ${fmtILS(actual - planned)}` : `נותר ${fmtILS(planned - actual)}`) : 'טרם הוגדר תכנון'}</span>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="text-xs text-slate-500">אין נושאי משתנות לחודש זה.</div>';
+    }
+
+    function copyFixedFromSourceToTarget(srcMonth, dstMonth, label) {
+      ensureMonthOption(dstMonth);
+      const src = getMonthItems(srcMonth).filter(i => (i.type === 'fixed' && i.active !== false) || i.type === 'income');
+      if (!src.length) return showToast(`אין קבועות/הכנסות ב-${srcMonth}`);
+      const dst = getMonthItems(dstMonth);
+      let added = 0;
+      src.forEach(item => {
+        if (!dst.some(d => d.desc === item.desc && d.type === item.type)) {
+          dst.push({ ...item, id: `fix-${dstMonth}-${Date.now()}-${added}`, amount: Number(item.amount || 0), plannedAmount: Number(item.amount || 0), paid: false });
+          added++;
+        }
+      });
+      state.budgetAllocations = state.budgetAllocations || {};
+      if (state.budgetAllocations[srcMonth] && !state.budgetAllocations[dstMonth]) {
+        state.budgetAllocations[dstMonth] = { ...state.budgetAllocations[srcMonth] };
+      }
+      state.currentMonth = dstMonth;
+      saveState(`${label}: ${added} קבועות/הכנסות מ-${srcMonth} ל-${dstMonth}`);
+      showToast(`הועתקו ${added} קבועות/הכנסות ל-${dstMonth}`);
+    }
+
+    function copyVariableTopicsFromSourceToTarget(srcMonth, dstMonth, label) {
+      ensureMonthOption(dstMonth);
+      const src = getMonthItems(srcMonth).filter(i => i.type === 'variable');
+      if (!src.length) return showToast(`אין משתנות ב-${srcMonth}`);
+      const dst = getMonthItems(dstMonth);
+      let added = 0;
+      src.forEach(item => {
+        if (!dst.some(d => d.desc === item.desc && d.type === 'variable')) {
+          dst.push({
+            ...item,
+            id: `var-plan-${dstMonth}-${Date.now()}-${added}`,
+            plannedAmount: Number(item.plannedAmount ?? item.amount ?? 0),
+            amount: 0,
+            paid: false
+          });
+          added++;
+        }
+      });
+      state.currentMonth = dstMonth;
+      saveState(`${label}: ${added} נושאי משתנות מ-${srcMonth} ל-${dstMonth} (ביצוע 0 ₪)`);
+      showToast(`הועתקו ${added} נושאי משתנות ל-${dstMonth} (ביצוע 0 ₪)`);
+    }
+
+    function copyFixedFromPrevMonth() {
+      const prev = shiftMonthKey(state.currentMonth, -1);
+      copyFixedFromSourceToTarget(prev, state.currentMonth, 'העתקה מחודש קודם');
+    }
+
+    function copyVariableTopicsFromPrevMonth() {
+      const prev = shiftMonthKey(state.currentMonth, -1);
+      copyVariableTopicsFromSourceToTarget(prev, state.currentMonth, 'העתקת נושאי משתנות מחודש קודם');
+    }
+
+    function rolloverFixedToNextMonth() {
+      const next = shiftMonthKey(state.currentMonth, 1);
+      copyFixedFromSourceToTarget(state.currentMonth, next, 'העתקה לחודש הבא');
+    }
+
+    function copyVariableTopicsToNextMonth() {
+      const next = shiftMonthKey(state.currentMonth, 1);
+      copyVariableTopicsFromSourceToTarget(state.currentMonth, next, 'העתקת נושאי משתנות לחודש הבא');
     }
 
     function renderInstallments() {
@@ -1178,6 +1494,7 @@ service cloud.firestore {
       document.getElementById('expId').value = '';
       document.getElementById('expType').value = 'variable';
       document.getElementById('expAmount').value = '';
+      document.getElementById('expPlanned').value = '';
       document.getElementById('expDesc').value = '';
       document.getElementById('expBuyer').value = state.profile === 'גלית' ? 'גלית' : 'יבגני';
       document.getElementById('expMethod').value = 'כרטיס אשראי';
@@ -1193,14 +1510,15 @@ service cloud.firestore {
     function editItem(id) {
       const item = getMonthItems().find(i => i.id === id);
       if (!item) return;
-      document.getElementById('expenseModalTitle').textContent = 'עריכת תנועה';
+      document.getElementById('expenseModalTitle').textContent = 'עריכת תנועה / תכנון';
       document.getElementById('expId').value = item.id;
       document.getElementById('expType').value = item.type;
-      document.getElementById('expAmount').value = item.amount;
+      document.getElementById('expAmount').value = item.amount ?? 0;
+      document.getElementById('expPlanned').value = item.plannedAmount ?? item.amount ?? 0;
       document.getElementById('expDesc').value = item.desc;
       document.getElementById('expBuyer').value = item.buyer;
       document.getElementById('expMethod').value = item.method;
-      document.getElementById('expDate').value = item.date || '2026-12-23';
+      document.getElementById('expDate').value = item.date || '2026-12-24';
       document.getElementById('expPaid').checked = !!item.paid;
       document.getElementById('expHighlight').checked = !!item.highlight;
       document.getElementById('expExtraordinary').checked = !!(item.extraordinary || item.isExtraordinary);
@@ -1208,14 +1526,42 @@ service cloud.firestore {
       openModal('expenseModal');
     }
 
+    function editItemPlanned(id) {
+      const item = getMonthItems().find(i => i.id === id);
+      if (!item) return;
+      const currentPlanned = Number(item.plannedAmount ?? item.amount ?? 0);
+      const val = prompt(`סכום מתוכנן (הקצאה) עבור "${item.desc}" לחודש ${state.currentMonth} (₪):`, currentPlanned);
+      if (val === null) return;
+      item.plannedAmount = Math.max(0, Number(val) || 0);
+      saveState(`עדכון תכנון "${item.desc}" ל-${fmtILS(item.plannedAmount)}`);
+      showToast('התכנון עודכן');
+    }
+
+    function addPurchaseToItem(id) {
+      const item = getMonthItems().find(i => i.id === id);
+      if (!item) return;
+      const val = prompt(`כמה הוצאת בפועל בקנייה עבור "${item.desc}" (₪)? (יתווסף לביצוע הנוכחי: ${fmtILS(item.amount || 0)})`, '');
+      if (val === null) return;
+      const added = Number(val) || 0;
+      if (added <= 0) return showToast('הזן סכום גדול מ-0');
+      item.amount = Number(item.amount || 0) + added;
+      item.paid = true;
+      saveState(`הוספת קנייה ${fmtILS(added)} ל-"${item.desc}" (סה"כ ביצוע: ${fmtILS(item.amount)})`);
+      showToast(`נוספו ${fmtILS(added)} לביצוע של ${item.desc}`);
+    }
+
     function saveExpenseForm(e) {
       e.preventDefault();
       const items = getMonthItems();
       const id = document.getElementById('expId').value;
+      const amount = Number(document.getElementById('expAmount').value || 0);
+      const plannedRaw = document.getElementById('expPlanned').value;
+      const plannedAmount = plannedRaw === '' ? amount : Number(plannedRaw || 0);
       const payload = {
         id: id || ('tx-' + Date.now()),
         type: document.getElementById('expType').value,
-        amount: Number(document.getElementById('expAmount').value || 0),
+        amount,
+        plannedAmount,
         category: document.getElementById('expCategory').value,
         desc: document.getElementById('expDesc').value.trim(),
         buyer: document.getElementById('expBuyer').value,
@@ -1268,46 +1614,11 @@ service cloud.firestore {
       else if (/פארם|תרופות|רופא/.test(raw)) category = 'בריאות';
       openQuickExpenseModal();
       document.getElementById('expAmount').value = amount || '';
+      document.getElementById('expPlanned').value = amount || '';
       document.getElementById('expBuyer').value = buyer;
       document.getElementById('expDesc').value = raw;
       populateCategorySelect(category);
       showToast('זוהה אוטומטית — אשר ושמור');
-    }
-
-    function rolloverToNextMonth() {
-      const nextMonth = '2027-01';
-      const src = getMonthItems('2026-12').filter(i => (i.type === 'fixed' && i.active !== false) || i.type === 'income');
-      const dst = getMonthItems(nextMonth);
-      let added = 0;
-      src.forEach(item => {
-        if (!dst.some(d => d.desc === item.desc && d.type === item.type)) {
-          dst.push({ ...item, id: 'roll-' + item.id, paid: false });
-          added++;
-        }
-      });
-      state.budgetAllocations = state.budgetAllocations || {};
-      if (state.budgetAllocations['2026-12'] && !state.budgetAllocations[nextMonth]) {
-        state.budgetAllocations[nextMonth] = { ...state.budgetAllocations['2026-12'] };
-      }
-      state.currentMonth = nextMonth;
-      saveState(`העברת ${added} תנועות קבועות/הכנסות ל-${nextMonth} ללא כפילויות`);
-      showToast(`הועברו ${added} תנועות לינואר 2027`);
-    }
-
-    function copyVariableToNextMonth() {
-      const nextMonth = '2027-01';
-      const src = getMonthItems(state.currentMonth).filter(i => i.type === 'variable');
-      const dst = getMonthItems(nextMonth);
-      let added = 0;
-      src.forEach(item => {
-        if (!dst.some(d => d.desc === item.desc && d.type === 'variable')) {
-          dst.push({ ...item, id: 'var-copy-' + Date.now() + '-' + added, paid: false, expected: true });
-          added++;
-        }
-      });
-      state.currentMonth = nextMonth;
-      saveState(`העתקת ${added} הוצאות משתנות כצפויות ל-${nextMonth} לעריכה`);
-      showToast(`הועתקו ${added} הוצאות משתנות לינואר 2027`);
     }
 
     function openInstallmentModal() {
@@ -1427,8 +1738,8 @@ service cloud.firestore {
 
     function exportCSV() {
       const items = getMonthItems();
-      const lines = ['סוג,קטגוריה,תיאור,מבצע,אמצעי,שולם,סכום'];
-      items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.buyer, i.method, i.paid ? 'כן' : 'לא', i.amount].join(',')));
+      const lines = ['סוג,קטגוריה,תיאור,תכנון,ביצוע,מבצע,אמצעי,שולם'];
+      items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.plannedAmount ?? i.amount, i.amount, i.buyer, i.method, i.paid ? 'כן' : 'לא'].join(',')));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1601,13 +1912,15 @@ service cloud.firestore {
     }
 
     Object.assign(window, {
-      openModal, closeModal, switchTab, changeMonth, openQuickExpenseModal, editItem,
-      saveExpenseForm, deleteItem, togglePaid, parseQuickText, rolloverToNextMonth,
-      copyVariableToNextMonth, openInstallmentModal, editInstallment, saveInstallmentForm,
-      toggleInstallmentPaid, deleteInstallment, advanceInstallmentsMonth, addNewCategoryPrompt,
-      editCategoryBudget, setLocalProfile, previewReceipt, exportCSV, exportBackupJSON,
-      importBackupJSON, installPwaHint, saveAndConnectFirebase, clearFirebaseConfig,
-      signInWithGoogleCloud, signOutCloud, openStripBudgetsModal, saveStripBudgetsForm
+      openModal, closeModal, switchTab, switchRecurringSubTab, changeMonth,
+      openQuickExpenseModal, editItem, editItemPlanned, addPurchaseToItem, saveExpenseForm,
+      deleteItem, togglePaid, parseQuickText, copyFixedFromPrevMonth,
+      copyVariableTopicsFromPrevMonth, rolloverFixedToNextMonth, copyVariableTopicsToNextMonth,
+      openInstallmentModal, editInstallment, saveInstallmentForm, toggleInstallmentPaid,
+      deleteInstallment, advanceInstallmentsMonth, addNewCategoryPrompt, editCategoryBudget,
+      setLocalProfile, previewReceipt, exportCSV, exportBackupJSON, importBackupJSON,
+      installPwaHint, saveAndConnectFirebase, clearFirebaseConfig, signInWithGoogleCloud,
+      signOutCloud, openStripBudgetsModal, saveStripBudgetsForm
     });
 
     initDynamicPwa();
