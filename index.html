@@ -112,14 +112,14 @@
       <!-- Top 7-Card Budget Strip -->
       <div class="space-y-2 no-print">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-600">תקציבים ויתרות לחודש</span>
+          <span class="text-xs font-bold text-slate-600">תקציבים ויתרות לחודש (כולל תכנון פעיל וחריגות)</span>
           <button type="button" onclick="openStripBudgetsModal()" class="text-xs font-bold text-[#0f2342] bg-white border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl">
             ⚙️ הגדר תקציב לכרטיסיות
           </button>
         </div>
         <div id="litvinTopBudgetStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3"></div>
       </div>
-      <div id="alertsContainer" class="hidden space-y-2 no-print"></div>
+      <div id="alertsContainer" class="space-y-2 no-print"></div>
 
       <!-- Quick Natural-Language Entry Bar -->
       <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 no-print">
@@ -127,8 +127,8 @@
           <span>⚡</span>
           <span>הזנה במשפט:</span>
         </div>
-        <input id="quickTextInput" type="text" placeholder='לדוגמה: "גלית הוציאה 250 שקל בסופר" או "יבגני דלק 180"' class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2342]/20" />
-        <button onclick="parseQuickText()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0">זהה והמשך</button>
+        <input id="quickTextInput" type="text" placeholder='לדוגמה: "גלית 250 סופר" או "יבגני דלק 180" (יעדכן אוטומטית ביצוע וחריגה)' class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2342]/20" />
+        <button onclick="parseQuickText()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0">זהה והעדכן</button>
       </div>
 
       <!-- TAB 1: DASHBOARD -->
@@ -139,8 +139,8 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-extrabold text-[#0f2342] text-base sm:text-lg">תכנון מול ביצוע — הוצאות משתנות לפי נושא</h2>
-              <p class="text-xs text-slate-500">הקצה תקציב לכל נושא (למשל סופר 3,000 ₪) והזן קניות בפועל כדי לראות יתרה או חריגה בזמן אמת.</p>
+              <h2 class="font-extrabold text-[#0f2342] text-base sm:text-lg">תכנון מול ביצוע — נספר אוטומטית במאזן החודשי</h2>
+              <p class="text-xs text-slate-500">כל עוד הביצוע 0 (היערכות לחודש הבא), התכנון נספר בתחזית. הזנת קנייה מעדכנת ביצוע וחריגה בזמן אמת.</p>
             </div>
             <button type="button" onclick="switchTab('recurring')" class="text-xs font-bold text-[#0f2342] bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl">
               קבועות והכנסות ←
@@ -152,7 +152,11 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-6">
             <div>
-              <div class="text-xs text-slate-500">מתוכנן לחודש</div>
+              <div class="text-xs text-slate-500">סה״כ תכנון משתנות</div>
+              <div id="plannedVarTotalDisplay" class="text-lg font-extrabold text-indigo-800">₪0</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">סה״כ נספר (קבועות + אשראי + משתנות אפקטיבי)</div>
               <div id="plannedTotalDisplay" class="text-lg font-extrabold text-[#0f2342]">₪0</div>
             </div>
             <div>
@@ -160,18 +164,18 @@
               <div id="paidTotalDisplay" class="text-lg font-extrabold text-emerald-700">₪0</div>
             </div>
             <div>
-              <div class="text-xs text-amber-700 font-semibold">טרם שולם / צפוי</div>
-              <div id="unpaidTotalDisplay" class="text-lg font-extrabold text-amber-700">₪0</div>
+              <div class="text-xs text-rose-700 font-semibold">חריגות מתכנון</div>
+              <div id="overrunsTotalDisplay" class="text-lg font-extrabold text-rose-700">₪0</div>
             </div>
           </div>
           <div class="text-xs text-slate-500 bg-slate-100 px-3 py-2 rounded-xl">
-            ✓ ללא ספירה כפולה: תשלומי האשראי נספרים פעם אחת בלבד במאזן.
+            ✓ ללא ספירה כפולה: max(ביצוע, תכנון) למשתנות; אשראי נספר פעם אחת.
           </div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-rose-600">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="font-extrabold text-rose-700 text-base sm:text-lg">סעיפים מודגשים למעקב (משכנתא, חו״ל, הוצאות אישיות של גלית ואשראי)</h2>
+            <h2 class="font-extrabold text-rose-700 text-base sm:text-lg">סעיפים מודגשים וחריגות מתכנון</h2>
             <span class="text-xs bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-full">מוקד אדום</span>
           </div>
           <div id="highlightedItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -179,7 +183,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קטגוריה</h3>
+            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קטגוריה (כולל תכנון פעיל)</h3>
             <div class="h-72"><canvas id="categoryChart"></canvas></div>
           </div>
           <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -212,7 +216,6 @@
           </select>
         </div>
 
-        <!-- 1. Income Table -->
         <div id="txIncomeSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-emerald-600">
           <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
             <h3 class="font-extrabold text-emerald-900 text-sm sm:text-base">1. הכנסות</h3>
@@ -236,7 +239,6 @@
           </div>
         </div>
 
-        <!-- 2. Fixed Expenses Table -->
         <div id="txFixedSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-blue-700">
           <div class="px-4 py-3 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between">
             <h3 class="font-extrabold text-blue-950 text-sm sm:text-base">2. הוצאות קבועות</h3>
@@ -260,10 +262,9 @@
           </div>
         </div>
 
-        <!-- 3. Variable Expenses Table -->
         <div id="txVariableSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-amber-500">
           <div class="px-4 py-3 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between">
-            <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">3. הוצאות משתנות (תכנון מול ביצוע)</h3>
+            <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">3. הוצאות משתנות (תכנון, ביצוע וחריגה)</h3>
             <span id="txVariableTotal" class="text-xs sm:text-sm font-extrabold text-amber-900">₪0</span>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
@@ -277,6 +278,7 @@
                   <th class="p-3">מבצע</th>
                   <th class="p-3">אמצעי</th>
                   <th class="p-3">ביצוע (₪)</th>
+                  <th class="p-3">חריגה</th>
                   <th class="p-3 no-print">פעולות</th>
                 </tr>
               </thead>
@@ -286,7 +288,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: RECURRING & INCOME (Sub-tabs + Copy from Previous & Next Month) -->
+      <!-- TAB 3: RECURRING & INCOME -->
       <section id="tab-recurring" class="tab-panel hidden space-y-4">
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -341,17 +343,11 @@
             <p class="text-xs text-slate-600">הוספה, עריכה, סימון תשלום חודשי עצמאי, פסי התקדמות ותחזית פינוי תקציב ל-12 חודשים.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="openInstallmentModal()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2.5 rounded-xl text-sm">
-              + עסקת תשלומים חדשה
-            </button>
-            <button onclick="advanceInstallmentsMonth()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
-              קדם תשלומים לחודש הבא
-            </button>
+            <button onclick="openInstallmentModal()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2.5 rounded-xl text-sm">+ עסקת תשלומים חדשה</button>
+            <button onclick="advanceInstallmentsMonth()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">קדם תשלומים לחודש הבא</button>
           </div>
         </div>
-
         <div id="installmentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <h3 class="font-bold text-[#0f2342] mb-3">תחזית תשלומי אשראי ל-12 החודשים הבאים</h3>
           <div class="h-72"><canvas id="installmentsForecastChart"></canvas></div>
@@ -417,35 +413,14 @@
       </div>
       <form onsubmit="saveStripBudgetsForm(event)" class="space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">אישיות גלית (₪)</label>
-            <input id="sbGalit" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">אישיות יבגני (₪)</label>
-            <input id="sbYevgeny" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">בילוי זוגי (₪)</label>
-            <input id="sbLeisure" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">אוכל וסופרים (₪)</label>
-            <input id="sbFood" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">דלק (₪)</label>
-            <input id="sbFuel" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">הוצאות חריגות (₪)</label>
-            <input id="sbExtra" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">אישיות גלית (₪)</label><input id="sbGalit" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">אישיות יבגני (₪)</label><input id="sbYevgeny" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">בילוי זוגי (₪)</label><input id="sbLeisure" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">אוכל וסופרים (₪)</label><input id="sbFood" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">דלק (₪)</label><input id="sbFuel" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">הוצאות חריגות (₪)</label><input id="sbExtra" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         </div>
-        <label class="flex items-center gap-2 text-xs text-slate-600 pt-1">
-          <input id="sbSyncCategories" type="checkbox" checked />
-          סנכרן גם את תקציבי הקטגוריות (אוכל ובילויים)
-        </label>
+        <label class="flex items-center gap-2 text-xs text-slate-600 pt-1"><input id="sbSyncCategories" type="checkbox" checked />סנכרן גם את תקציבי הקטגוריות (אוכל ובילויים)</label>
         <div class="flex gap-2 pt-2">
           <button type="submit" class="flex-1 bg-[#0f2342] text-white font-bold py-2.5 rounded-xl">שמור לחודש</button>
           <button type="button" onclick="closeModal('stripBudgetsModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">ביטול</button>
@@ -464,55 +439,18 @@
       <form onsubmit="saveExpenseForm(event)" class="space-y-3 text-sm">
         <input type="hidden" id="expId" />
         <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">סוג</label>
-            <select id="expType" class="w-full rounded-xl border border-slate-200 px-3 py-2">
-              <option value="variable">הוצאה משתנה</option>
-              <option value="fixed">הוצאה קבועה</option>
-              <option value="income">הכנסה</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">ביצוע בפועל (₪)</label>
-            <input id="expAmount" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">תכנון / הקצאה (₪)</label>
-            <input id="expPlanned" type="number" step="0.01" placeholder="אופציונלי" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">סוג</label><select id="expType" class="w-full rounded-xl border border-slate-200 px-3 py-2"><option value="variable">הוצאה משתנה</option><option value="fixed">הוצאה קבועה</option><option value="income">הכנסה</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">ביצוע בפועל (₪)</label><input id="expAmount" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">תכנון / הקצאה (₪)</label><input id="expPlanned" type="number" step="0.01" placeholder="אופציונלי" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">קטגוריה</label>
-            <select id="expCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">מבצע הרכישה</label>
-            <select id="expBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2">
-              <option value="יבגני">יבגני</option>
-              <option value="גלית">גלית</option>
-              <option value="משותף">משותף</option>
-            </select>
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">קטגוריה</label><select id="expCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2"></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">מבצע הרכישה</label><select id="expBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2"><option value="יבגני">יבגני</option><option value="גלית">גלית</option><option value="משותף">משותף</option></select></div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">תיאור / נושא (למשל: סופר, דלק, בילוי)</label>
-          <input id="expDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-        </div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">תיאור / נושא (למשל: סופר, דלק, בילוי)</label><input id="expDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">אמצעי תשלום</label>
-            <select id="expMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2">
-              <option value="כרטיס אשראי">כרטיס אשראי</option>
-              <option value="הוראת קבע">הוראת קבע</option>
-              <option value="העברה בנקאית">העברה בנקאית</option>
-              <option value="מזומן">מזומן</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">תאריך</label>
-            <input id="expDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">אמצעי תשלום</label><select id="expMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2"><option value="כרטיס אשראי">כרטיס אשראי</option><option value="הוראת קבע">הוראת קבע</option><option value="העברה בנקאית">העברה בנקאית</option><option value="מזומן">מזומן</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">תאריך</label><input id="expDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <label class="flex items-center gap-2 text-xs font-semibold"><input id="expPaid" type="checkbox" checked /> שולם בפועל</label>
@@ -541,37 +479,15 @@
       </div>
       <form onsubmit="saveInstallmentForm(event)" class="space-y-3">
         <input type="hidden" id="ccId" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">שם העסקה / בית עסק</label>
-          <input id="ccName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-        </div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">שם העסקה / בית עסק</label><input id="ccName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">תשלום חודשי (₪)</label>
-            <input id="ccMonthly" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">תשלום נוכחי</label>
-            <input id="ccCurrent" type="number" min="1" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">סה״כ תשלומים</label>
-            <input id="ccTotal" type="number" min="1" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">תשלום חודשי (₪)</label><input id="ccMonthly" type="number" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">תשלום נוכחי</label><input id="ccCurrent" type="number" min="1" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">סה״כ תשלומים</label><input id="ccTotal" type="number" min="1" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">מבצע</label>
-            <select id="ccBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2">
-              <option value="משותף">משותף</option>
-              <option value="יבגני">יבגני</option>
-              <option value="גלית">גלית</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">קבוצת קטגוריה</label>
-            <select id="ccCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2"></select>
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">מבצע</label><select id="ccBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2"><option value="משותף">משותף</option><option value="יבגני">יבגני</option><option value="גלית">גלית</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">קבוצת קטגוריה</label><select id="ccCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2"></select></div>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="submit" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl">שמור עסקה</button>
@@ -593,9 +509,7 @@
         <button onclick="setLocalProfile('יבגני')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">כניסה כיבגני</button>
         <button onclick="setLocalProfile('גלית')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">כניסה כגלית</button>
       </div>
-      <div>
-        <button onclick="openModal('firebaseModal'); closeModal('authModal')" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">הגדרות Firebase וכללי אבטחה</button>
-      </div>
+      <div><button onclick="openModal('firebaseModal'); closeModal('authModal')" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">הגדרות Firebase וכללי אבטחה</button></div>
       <div class="border-t border-slate-200 pt-3 space-y-2">
         <div class="text-xs font-bold text-[#0f2342]">התחברות Google מאובטחת (Firebase Auth)</div>
         <div id="authStatusBox" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5">מצב מקומי פעיל — הזן הגדרות Firebase לסנכרון ענן.</div>
@@ -614,40 +528,18 @@
         <h3 class="font-extrabold text-lg text-[#0f2342]">חיבור Firebase (Spark חינמי) וכללי Firestore</h3>
         <button onclick="closeModal('firebaseModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
       </div>
-      <ol class="list-decimal list-inside space-y-1 text-slate-700">
-        <li>צור פרויקט חינמי ב-Firebase Console (מסלול Spark — 0 ₪/חודש לשימוש משפחתי).</li>
-        <li>הפעל <strong>Authentication → Google</strong> והוסף את המיילים של יבגני וגלית.</li>
-        <li>הפעל <strong>Firestore Database</strong> והדבק את הכללים הבאים:</li>
-      </ol>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
         <input id="fbApiKey" type="text" placeholder="apiKey" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
         <input id="fbAuthDomain" type="text" placeholder="authDomain" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
         <input id="fbProjectId" type="text" placeholder="projectId" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
         <input id="fbAppId" type="text" placeholder="appId" class="rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
       </div>
-      <input id="fbAllowedEmails" type="text" placeholder="מיילים מורשים מופרדים בפסיק (למשל: yevgeny@gmail.com, galit@gmail.com)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
+      <input id="fbAllowedEmails" type="text" placeholder="מיילים מורשים מופרדים בפסיק" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" dir="ltr" />
       <div class="flex flex-wrap gap-2">
         <button onclick="saveAndConnectFirebase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">שמור וחבר לענן</button>
         <button onclick="clearFirebaseConfig()" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50">נתק וחזור למצב מקומי</button>
       </div>
-      <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto" dir="ltr">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isAllowedFamily() {
-      return request.auth != null
-        && request.auth.token.email in [
-          "yevgeny@example.com",
-          "galit@example.com"
-        ];
-    }
-    match /litvin_finance/{docId} {
-      allow read, write: if isAllowedFamily();
-    }
-  }
-}</pre>
-      <div class="flex justify-end">
-        <button onclick="closeModal('firebaseModal')" class="px-4 py-2 rounded-xl bg-[#0f2342] text-white font-bold">סגור</button>
-      </div>
+      <div class="flex justify-end"><button onclick="closeModal('firebaseModal')" class="px-4 py-2 rounded-xl bg-[#0f2342] text-white font-bold">סגור</button></div>
     </div>
   </div>
 
@@ -742,7 +634,6 @@ service cloud.firestore {
     let state = loadState();
     let charts = {};
     let cloud = { enabled: false, auth: null, db: null, user: null, unsub: null, saving: false };
-    let activeRecSubTab = 'fixed';
 
     function loadState() {
       try {
@@ -763,20 +654,13 @@ service cloud.firestore {
         installments: DEFAULT_INSTALLMENTS,
         extraBalances: DEFAULT_EXTRA_BALANCES,
         budgetAllocations: {},
-        auditLog: [
-          { id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'ייבוא מאומת של הוצאות דצבמר.xlsx (ללא כפילויות)' }
-        ]
+        auditLog: [{ id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'ייבוא מאומת של הוצאות דצמבר.xlsx (ללא כפילויות)' }]
       };
     }
 
     function saveState(actionMsg) {
       if (actionMsg) {
-        state.auditLog.unshift({
-          id: 'log-' + Date.now(),
-          ts: new Date().toISOString(),
-          actor: state.profile,
-          action: actionMsg
-        });
+        state.auditLog.unshift({ id: 'log-' + Date.now(), ts: new Date().toISOString(), actor: state.profile, action: actionMsg });
         state.auditLog = state.auditLog.slice(0, 150);
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -803,14 +687,11 @@ service cloud.firestore {
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + tabName)?.classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('nav-active', btn.dataset.tab === tabName);
-      });
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.tab === tabName));
       renderAll();
     }
 
     function switchRecurringSubTab(sub) {
-      activeRecSubTab = sub;
       document.querySelectorAll('.rec-subtab').forEach(b => {
         const isActive = b.dataset.subtab === sub;
         b.classList.toggle('subtab-active', isActive);
@@ -850,6 +731,20 @@ service cloud.firestore {
 
     function getActiveInstallments() {
       return state.installments.filter(c => c.status === 'active' && c.current <= c.total);
+    }
+
+    function itemEffectiveAmount(item) {
+      const actual = Number(item.amount || 0);
+      if (item.type !== 'variable') return actual;
+      const planned = Number(item.plannedAmount ?? actual);
+      return Math.max(actual, planned);
+    }
+
+    function itemOverrun(item) {
+      if (item.type !== 'variable') return 0;
+      const actual = Number(item.amount || 0);
+      const planned = Number(item.plannedAmount ?? 0);
+      return planned > 0 && actual > planned ? actual - planned : 0;
     }
 
     function getMonthStripAllocations(month = state.currentMonth) {
@@ -896,14 +791,12 @@ service cloud.firestore {
       };
       state.budgetAllocations = state.budgetAllocations || {};
       state.budgetAllocations[month] = nextAlloc;
-
       if (document.getElementById('sbSyncCategories')?.checked) {
         const foodCat = state.categories.find(c => c.name === 'מזון ומשק בית');
         const leisureCat = state.categories.find(c => c.name === 'מסעדות ובילויים');
         if (foodCat) foodCat.budget = nextAlloc.food;
         if (leisureCat) leisureCat.budget = nextAlloc.leisure;
       }
-
       closeModal('stripBudgetsModal');
       saveState(`עדכון תקציב חודשי ל-6 הכרטיסיות (${month})`);
       showToast('תקציבי הכרטיסיות נשמרו');
@@ -914,16 +807,25 @@ service cloud.firestore {
       const activeCC = getActiveInstallments();
       const income = items.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
       const fixed = items.filter(i => i.type === 'fixed' && i.active !== false).reduce((s, i) => s + Number(i.amount || 0), 0);
-      const variable = items.filter(i => i.type === 'variable').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const variableActual = items.filter(i => i.type === 'variable').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const variablePlanned = items.filter(i => i.type === 'variable').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0);
+      const variableEffective = items.filter(i => i.type === 'variable').reduce((s, i) => s + itemEffectiveAmount(i), 0);
+      const overrunsTotal = items.filter(i => i.type === 'variable').reduce((s, i) => s + itemOverrun(i), 0);
       const creditMonthly = activeCC.reduce((s, c) => s + Number(c.monthly || 0), 0);
-      const totalExpenses = fixed + variable + creditMonthly;
+
+      const totalExpenses = fixed + variableEffective + creditMonthly;
       const balance = income - totalExpenses;
+      const actualBalance = income - (fixed + variableActual + creditMonthly);
+
       const paidExpenses =
         items.filter(i => (i.type === 'fixed' || i.type === 'variable') && i.paid).reduce((s, i) => s + Number(i.amount || 0), 0) +
         (month === '2026-12' ? creditMonthly : 0);
       const unpaidExpenses = Math.max(0, totalExpenses - paidExpenses);
       const futureCCBalance = activeCC.reduce((s, c) => s + Math.max(0, c.total - c.current + 1) * Number(c.monthly || 0), 0);
-      return { income, fixed, variable, creditMonthly, totalExpenses, balance, paidExpenses, unpaidExpenses, futureCCBalance };
+      return {
+        income, fixed, variableActual, variablePlanned, variableEffective, overrunsTotal,
+        creditMonthly, totalExpenses, balance, actualBalance, paidExpenses, unpaidExpenses, futureCCBalance
+      };
     }
 
     function renderTopBudgetStrip() {
@@ -952,16 +854,15 @@ service cloud.firestore {
       `;
 
       const sumBucket = (predicate, budget) => {
-        const spent = items.filter(predicate).reduce((s, i) => s + Number(i.amount || 0), 0);
+        const counted = items.filter(predicate).reduce((s, i) => s + itemEffectiveAmount(i), 0);
+        const over = items.filter(predicate).reduce((s, i) => s + itemOverrun(i), 0);
         const hasBudget = Number(budget) > 0;
-        const remaining = Number(budget || 0) - spent;
-        const pct = hasBudget ? (spent / Number(budget)) * 100 : (spent > 0 ? 100 : 0);
-        const isOver = hasBudget && remaining < 0;
+        const remaining = Number(budget || 0) - counted;
+        const pct = hasBudget ? (counted / Number(budget)) * 100 : (counted > 0 ? 100 : 0);
+        const isOver = (hasBudget && remaining < 0) || over > 0;
         return {
-          main: hasBudget
-            ? (isOver ? `חריגה: ${fmtILS(Math.abs(remaining))}` : `נותר: ${fmtILS(remaining)}`)
-            : `הוצא: ${fmtILS(spent)}`,
-          sub: hasBudget ? `ניצול ${Math.round(pct)}% (${fmtILS(spent)} / ${fmtILS(budget)})` : 'ללא תקציב מוגדר',
+          main: over > 0 ? `חריגה: ${fmtILS(over)}` : (hasBudget ? (remaining < 0 ? `חריגה: ${fmtILS(Math.abs(remaining))}` : `נותר: ${fmtILS(remaining)}`) : `נספר: ${fmtILS(counted)}`),
+          sub: hasBudget ? `ניצול ${Math.round(pct)}% (${fmtILS(counted)} / ${fmtILS(budget)})` : 'ללא תקציב מוגדר',
           pct,
           color: barClass(pct),
           valueClass: isOver ? 'text-rose-700' : 'text-[#0f2342]'
@@ -978,7 +879,7 @@ service cloud.firestore {
       const balPct = summary.income > 0 ? (summary.totalExpenses / summary.income) * 100 : 100;
       const cards = [
         makeCard({
-          title: summary.balance < 0 ? 'תחזית גירעון חודשי' : 'יתרה חודשית',
+          title: summary.balance < 0 ? 'תחזית מינוס (כולל תכנון)' : 'יתרה מתוכננת לחודש',
           main: fmtILS(summary.balance),
           sub: `${fmtILS(summary.totalExpenses)} / ${fmtILS(summary.income)}`,
           pct: balPct,
@@ -1006,12 +907,12 @@ service cloud.firestore {
       grid.innerHTML = vars.map(item => {
         const planned = Number(item.plannedAmount ?? item.amount ?? 0);
         const actual = Number(item.amount || 0);
+        const over = itemOverrun(item);
         const diff = planned - actual;
-        const isOver = planned > 0 && actual > planned;
         const pct = planned > 0 ? Math.min(100, Math.round((actual / planned) * 100)) : (actual > 0 ? 100 : 0);
-        const barColor = isOver ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
+        const barColor = over > 0 ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
         return `
-          <div class="rounded-2xl border ${isOver ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200/80 bg-slate-50/50'} p-3.5 space-y-2">
+          <div class="rounded-2xl border ${over > 0 ? 'border-rose-300 bg-rose-50/50' : 'border-slate-200/80 bg-slate-50/50'} p-3.5 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-bold text-[#0f2342] text-sm truncate">${item.desc}</div>
@@ -1023,9 +924,9 @@ service cloud.firestore {
               </div>
             </div>
             <div class="flex items-center justify-between text-xs">
-              <span>הוקצב: <strong>${fmtILS(planned)}</strong></span>
-              <span>בוצע: <strong>${fmtILS(actual)}</strong></span>
-              <span class="${isOver ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">${planned > 0 ? (isOver ? `חריגה ${fmtILS(Math.abs(diff))}` : `נותר ${fmtILS(diff)}`) : 'ללא תכנון'}</span>
+              <span>תכנון: <strong>${fmtILS(planned)}</strong></span>
+              <span>ביצוע: <strong>${fmtILS(actual)}</strong></span>
+              <span class="${over > 0 ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">${over > 0 ? `חריגה ${fmtILS(over)}` : (planned > 0 ? `נותר ${fmtILS(diff)}` : 'ללא תכנון')}</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
               <div class="h-full ${barColor}" style="width:${pct}%"></div>
@@ -1057,17 +958,12 @@ service cloud.firestore {
       const items = getMonthItems();
       const alerts = [];
       if (summary.balance < 0) {
-        alerts.push(`⚠️ תחזית גירעון חודשי: ${fmtILS(summary.balance)} (הוצאות ${fmtILS(summary.totalExpenses)} מול הכנסות ${fmtILS(summary.income)}).`);
+        alerts.push(`⚠️ לפי התכנון של ${state.currentMonth} צפוי מינוס של ${fmtILS(summary.balance)} (הוצאות נספרות ${fmtILS(summary.totalExpenses)} מול הכנסות ${fmtILS(summary.income)}).`);
       }
-      state.categories.forEach(cat => {
-        if (!cat.budget || cat.id === 'income') return;
-        const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + Number(i.amount || 0), 0)
-          + (cat.id === 'credit' ? summary.creditMonthly : 0);
-        const pct = (spent / cat.budget) * 100;
-        if (pct >= 100) alerts.push(`🛑 ניצול 100%+ מתקציב "${cat.name}" (${fmtILS(spent)} / ${fmtILS(cat.budget)}).`);
-        else if (pct >= 80) alerts.push(`🔔 ניצול ${Math.round(pct)}% מתקציב "${cat.name}".`);
+      items.filter(i => i.type === 'variable' && itemOverrun(i) > 0).forEach(i => {
+        alerts.push(`🚨 חריגה ב-"${i.desc}": ביצוע ${fmtILS(i.amount)} מול תכנון ${fmtILS(i.plannedAmount)} (חריגה ${fmtILS(itemOverrun(i))}).`);
       });
-      document.getElementById('alertsContainer').innerHTML = alerts.slice(0, 4).map(a =>
+      document.getElementById('alertsContainer').innerHTML = alerts.slice(0, 5).map(a =>
         `<div class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200">${a}</div>`
       ).join('');
     }
@@ -1077,28 +973,33 @@ service cloud.firestore {
       const kpis = [
         { label: 'הכנסות חודשיות', val: fmtILS(s.income), color: 'text-emerald-700', border: 'border-emerald-500' },
         { label: 'הוצאות קבועות', val: fmtILS(s.fixed), color: 'text-[#0f2342]', border: 'border-blue-600' },
-        { label: 'הוצאות משתנות (ביצוע)', val: fmtILS(s.variable), color: 'text-amber-700', border: 'border-amber-500' },
+        { label: 'משתנות (תכנון / ביצוע)', val: `${fmtILS(s.variablePlanned)} / ${fmtILS(s.variableActual)}`, color: 'text-amber-700', border: 'border-amber-500' },
         { label: 'תשלומי אשראי (חודשי)', val: fmtILS(s.creditMonthly), color: 'text-rose-700', border: 'border-rose-600' },
-        { label: 'יתרה חודשית', val: fmtILS(s.balance), color: s.balance < 0 ? 'text-rose-700' : 'text-emerald-700', border: s.balance < 0 ? 'border-rose-600' : 'border-emerald-600' },
-        { label: 'שולם בפועל', val: fmtILS(s.paidExpenses), color: 'text-emerald-800', border: 'border-emerald-400' },
-        { label: 'צפוי עד סוף החודש', val: fmtILS(s.unpaidExpenses), color: 'text-amber-800', border: 'border-amber-400' },
-        { label: 'תחזית יתרה לסוף חודש', val: fmtILS(s.income - s.paidExpenses - s.unpaidExpenses), color: 'text-slate-800', border: 'border-slate-400' },
+        { label: 'יתרה מתוכננת (נספרת)', val: fmtILS(s.balance), color: s.balance < 0 ? 'text-rose-700' : 'text-emerald-700', border: s.balance < 0 ? 'border-rose-600' : 'border-emerald-600' },
+        { label: 'יתרה לפי ביצוע בפועל', val: fmtILS(s.actualBalance), color: s.actualBalance < 0 ? 'text-rose-700' : 'text-emerald-800', border: 'border-emerald-400' },
+        { label: 'חריגות מתכנון', val: fmtILS(s.overrunsTotal), color: s.overrunsTotal > 0 ? 'text-rose-700' : 'text-slate-700', border: 'border-rose-400' },
+        { label: 'שולם בפועל', val: fmtILS(s.paidExpenses), color: 'text-emerald-800', border: 'border-slate-400' },
         { label: 'יתרת התחייבויות עתידיות', val: fmtILS(s.futureCCBalance), color: 'text-purple-800', border: 'border-purple-500' }
       ];
       document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
         <div class="glass-card rounded-2xl p-3.5 border-t-4 ${k.border}">
           <div class="text-[11px] font-semibold text-slate-500">${k.label}</div>
-          <div class="text-lg sm:text-xl font-extrabold ${k.color} mt-1">${k.val}</div>
+          <div class="text-base sm:text-lg font-extrabold ${k.color} mt-1">${k.val}</div>
         </div>
       `).join('');
 
+      document.getElementById('plannedVarTotalDisplay').textContent = fmtILS(s.variablePlanned);
       document.getElementById('plannedTotalDisplay').textContent = fmtILS(s.totalExpenses);
       document.getElementById('paidTotalDisplay').textContent = fmtILS(s.paidExpenses);
-      document.getElementById('unpaidTotalDisplay').textContent = fmtILS(s.unpaidExpenses);
+      document.getElementById('overrunsTotalDisplay').textContent = fmtILS(s.overrunsTotal);
 
       const items = getMonthItems();
       const highlights = [
-        ...items.filter(i => i.highlight).map(i => ({ title: i.desc, sub: i.category, amount: i.amount })),
+        ...items.filter(i => i.highlight || itemOverrun(i) > 0).map(i => ({
+          title: i.desc,
+          sub: itemOverrun(i) > 0 ? `חריגה ${fmtILS(itemOverrun(i))} מתכנון ${fmtILS(i.plannedAmount)}` : i.category,
+          amount: itemEffectiveAmount(i)
+        })),
         ...getActiveInstallments().map(c => ({ title: `אשראי: ${c.name}`, sub: `תשלום ${c.current}/${c.total}`, amount: c.monthly }))
       ];
       document.getElementById('highlightedItemsGrid').innerHTML = highlights.map(h => `
@@ -1118,7 +1019,7 @@ service cloud.firestore {
       const items = getMonthItems();
       const catTotals = {};
       items.filter(i => i.type !== 'income').forEach(i => {
-        catTotals[i.category] = (catTotals[i.category] || 0) + Number(i.amount || 0);
+        catTotals[i.category] = (catTotals[i.category] || 0) + itemEffectiveAmount(i);
       });
       catTotals['תשלומים באשראי'] = summary.creditMonthly;
       const labels = Object.keys(catTotals);
@@ -1127,13 +1028,7 @@ service cloud.firestore {
       if (charts.cat) charts.cat.destroy();
       charts.cat = new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
-        data: {
-          labels,
-          datasets: [{
-            data: values,
-            backgroundColor: ['#e11d48','#7c3aed','#0284c7','#475569','#16a34a','#0d9488','#db2777','#4f46e5','#d97706','#9333ea','#ca8a04','#dc2626','#334155','#059669','#b91c1c']
-          }]
-        },
+        data: { labels, datasets: [{ data: values, backgroundColor: ['#e11d48','#7c3aed','#0284c7','#475569','#16a34a','#0d9488','#db2777','#4f46e5','#d97706','#9333ea','#ca8a04','#dc2626','#334155','#059669','#b91c1c'] }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
       });
 
@@ -1141,10 +1036,10 @@ service cloud.firestore {
       charts.comp = new Chart(document.getElementById('comparisonChart'), {
         type: 'bar',
         data: {
-          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (נוכחי)`],
+          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (נספר)`],
           datasets: [
             { label: 'הכנסות', data: [29800, 30460, summary.income], backgroundColor: '#10b981', borderRadius: 8 },
-            { label: 'הוצאות', data: [37200, 39100, summary.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
+            { label: 'הוצאות (כולל תכנון פעיל)', data: [37200, 39100, summary.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false }
@@ -1171,7 +1066,7 @@ service cloud.firestore {
 
       document.getElementById('txIncomeTotal').textContent = fmtILS(incomes.reduce((s, i) => s + Number(i.amount || 0), 0));
       document.getElementById('txFixedTotal').textContent = fmtILS(fixeds.reduce((s, i) => s + Number(i.amount || 0), 0));
-      document.getElementById('txVariableTotal').textContent = fmtILS(variables.reduce((s, i) => s + Number(i.amount || 0), 0));
+      document.getElementById('txVariableTotal').textContent = fmtILS(variables.reduce((s, i) => s + itemEffectiveAmount(i), 0));
 
       const statusBtn = (i) => `<button onclick="togglePaid('${i.id}')" class="text-xs px-2.5 py-1 rounded-full font-bold ${i.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${i.paid ? 'שולם' : 'טרם שולם'}</button>`;
       const actionsCell = (i, isVar) => `
@@ -1183,45 +1078,30 @@ service cloud.firestore {
       `;
 
       document.getElementById('txIncomeBody').innerHTML = incomes.length ? incomes.map(i => `
-        <tr>
-          <td class="p-3">${statusBtn(i)}</td>
-          <td class="p-3 font-medium">${i.category}</td>
-          <td class="p-3">${i.desc}</td>
-          <td class="p-3">${i.buyer}</td>
-          <td class="p-3 text-slate-500">${i.method}</td>
-          <td class="p-3 font-extrabold text-emerald-700">${fmtILS(i.amount)}</td>
-          ${actionsCell(i, false)}
-        </tr>
+        <tr><td class="p-3">${statusBtn(i)}</td><td class="p-3 font-medium">${i.category}</td><td class="p-3">${i.desc}</td><td class="p-3">${i.buyer}</td><td class="p-3 text-slate-500">${i.method}</td><td class="p-3 font-extrabold text-emerald-700">${fmtILS(i.amount)}</td>${actionsCell(i, false)}</tr>
       `).join('') : '<tr><td colspan="7" class="p-4 text-center text-xs text-slate-400">אין הכנסות תואמות</td></tr>';
 
       document.getElementById('txFixedBody').innerHTML = fixeds.length ? fixeds.map(i => `
-        <tr class="${i.highlight ? 'bg-rose-50/70' : ''}">
-          <td class="p-3">${statusBtn(i)}</td>
-          <td class="p-3 font-medium">${i.category}</td>
-          <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}</td>
-          <td class="p-3">${i.buyer}</td>
-          <td class="p-3 text-slate-500">${i.method}</td>
-          <td class="p-3 font-extrabold text-slate-900">${fmtILS(i.amount)}</td>
-          ${actionsCell(i, false)}
-        </tr>
+        <tr class="${i.highlight ? 'bg-rose-50/70' : ''}"><td class="p-3">${statusBtn(i)}</td><td class="p-3 font-medium">${i.category}</td><td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}</td><td class="p-3">${i.buyer}</td><td class="p-3 text-slate-500">${i.method}</td><td class="p-3 font-extrabold text-slate-900">${fmtILS(i.amount)}</td>${actionsCell(i, false)}</tr>
       `).join('') : '<tr><td colspan="7" class="p-4 text-center text-xs text-slate-400">אין הוצאות קבועות תואמות</td></tr>';
 
       document.getElementById('txVariableBody').innerHTML = variables.length ? variables.map(i => {
         const planned = Number(i.plannedAmount ?? i.amount ?? 0);
-        const isOver = planned > 0 && Number(i.amount || 0) > planned;
+        const over = itemOverrun(i);
         return `
-          <tr class="${i.highlight ? 'bg-rose-50/70' : ''}">
+          <tr class="${over > 0 || i.highlight ? 'bg-rose-50/70' : ''}">
             <td class="p-3">${statusBtn(i)}</td>
             <td class="p-3 font-medium">${i.category}</td>
-            <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}${i.extraordinary ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">חריגה</span>' : ''}</td>
+            <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}</td>
             <td class="p-3 text-slate-600">${fmtILS(planned)}</td>
             <td class="p-3">${i.buyer}</td>
             <td class="p-3 text-slate-500">${i.method}</td>
-            <td class="p-3 font-extrabold ${isOver ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(i.amount)}</td>
+            <td class="p-3 font-extrabold text-slate-900">${fmtILS(i.amount)}</td>
+            <td class="p-3 font-extrabold ${over > 0 ? 'text-rose-700' : 'text-emerald-700'}">${over > 0 ? `+${fmtILS(over)}` : '—'}</td>
             ${actionsCell(i, true)}
           </tr>
         `;
-      }).join('') : '<tr><td colspan="8" class="p-4 text-center text-xs text-slate-400">אין הוצאות משתנות תואמות</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="p-4 text-center text-xs text-slate-400">אין הוצאות משתנות תואמות</td></tr>';
     }
 
     function renderRecurring() {
@@ -1247,25 +1127,16 @@ service cloud.firestore {
         </div>
       `;
 
-      document.getElementById('recurringFixedGrid').innerHTML = fixedItems.length
-        ? fixedItems.map(i => renderSimpleCard(i, 'קבועה')).join('')
-        : '<div class="text-xs text-slate-500">אין הוצאות קבועות לחודש זה.</div>';
-
-      document.getElementById('recurringIncomeGrid').innerHTML = incomeItems.length
-        ? incomeItems.map(i => renderSimpleCard(i, 'הכנסה')).join('')
-        : '<div class="text-xs text-slate-500">אין הכנסות לחודש זה.</div>';
-
+      document.getElementById('recurringFixedGrid').innerHTML = fixedItems.length ? fixedItems.map(i => renderSimpleCard(i, 'קבועה')).join('') : '<div class="text-xs text-slate-500">אין הוצאות קבועות לחודש זה.</div>';
+      document.getElementById('recurringIncomeGrid').innerHTML = incomeItems.length ? incomeItems.map(i => renderSimpleCard(i, 'הכנסה')).join('') : '<div class="text-xs text-slate-500">אין הכנסות לחודש זה.</div>';
       document.getElementById('variablePlanningGrid').innerHTML = vars.length ? vars.map(i => {
         const planned = Number(i.plannedAmount ?? i.amount ?? 0);
         const actual = Number(i.amount || 0);
-        const isOver = planned > 0 && actual > planned;
+        const over = itemOverrun(i);
         return `
-          <div class="glass-card rounded-2xl p-4 space-y-2.5 ${isOver ? 'border-rose-300 bg-rose-50/30' : ''}">
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 ${over > 0 ? 'border-rose-300 bg-rose-50/30' : ''}">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-bold text-[#0f2342]">${i.desc}</div>
-                <div class="text-xs text-slate-500">${i.category} · ${i.buyer} · ${i.method}</div>
-              </div>
+              <div><div class="font-bold text-[#0f2342]">${i.desc}</div><div class="text-xs text-slate-500">${i.category} · ${i.buyer} · ${i.method}</div></div>
               <div class="flex gap-1.5">
                 <button onclick="editItemPlanned('${i.id}')" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">ערוך תכנון</button>
                 <button onclick="addPurchaseToItem('${i.id}')" class="text-xs px-2.5 py-1.5 rounded-xl bg-[#0f2342] text-white font-bold">+ הוסף קנייה</button>
@@ -1273,8 +1144,8 @@ service cloud.firestore {
             </div>
             <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
               <span>תכנון: <strong>${fmtILS(planned)}</strong></span>
-              <span class="${isOver ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">ביצוע: ${fmtILS(actual)}</span>
-              <span>${planned > 0 ? (isOver ? `חריגה ${fmtILS(actual - planned)}` : `נותר ${fmtILS(planned - actual)}`) : 'טרם הוגדר תכנון'}</span>
+              <span class="${over > 0 ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">ביצוע: ${fmtILS(actual)}</span>
+              <span>${over > 0 ? `חריגה ${fmtILS(over)}` : `נספר: ${fmtILS(itemEffectiveAmount(i))}`}</span>
             </div>
           </div>
         `;
@@ -1294,9 +1165,7 @@ service cloud.firestore {
         }
       });
       state.budgetAllocations = state.budgetAllocations || {};
-      if (state.budgetAllocations[srcMonth] && !state.budgetAllocations[dstMonth]) {
-        state.budgetAllocations[dstMonth] = { ...state.budgetAllocations[srcMonth] };
-      }
+      if (state.budgetAllocations[srcMonth] && !state.budgetAllocations[dstMonth]) state.budgetAllocations[dstMonth] = { ...state.budgetAllocations[srcMonth] };
       state.currentMonth = dstMonth;
       saveState(`${label}: ${added} קבועות/הכנסות מ-${srcMonth} ל-${dstMonth}`);
       showToast(`הועתקו ${added} קבועות/הכנסות ל-${dstMonth}`);
@@ -1310,13 +1179,7 @@ service cloud.firestore {
       let added = 0;
       src.forEach(item => {
         if (!dst.some(d => d.desc === item.desc && d.type === 'variable')) {
-          dst.push({
-            ...item,
-            id: `var-plan-${dstMonth}-${Date.now()}-${added}`,
-            plannedAmount: Number(item.plannedAmount ?? item.amount ?? 0),
-            amount: 0,
-            paid: false
-          });
+          dst.push({ ...item, id: `var-plan-${dstMonth}-${Date.now()}-${added}`, plannedAmount: Number(item.plannedAmount ?? item.amount ?? 0), amount: 0, paid: false });
           added++;
         }
       });
@@ -1325,25 +1188,10 @@ service cloud.firestore {
       showToast(`הועתקו ${added} נושאי משתנות ל-${dstMonth} (ביצוע 0 ₪)`);
     }
 
-    function copyFixedFromPrevMonth() {
-      const prev = shiftMonthKey(state.currentMonth, -1);
-      copyFixedFromSourceToTarget(prev, state.currentMonth, 'העתקה מחודש קודם');
-    }
-
-    function copyVariableTopicsFromPrevMonth() {
-      const prev = shiftMonthKey(state.currentMonth, -1);
-      copyVariableTopicsFromSourceToTarget(prev, state.currentMonth, 'העתקת נושאי משתנות מחודש קודם');
-    }
-
-    function rolloverFixedToNextMonth() {
-      const next = shiftMonthKey(state.currentMonth, 1);
-      copyFixedFromSourceToTarget(state.currentMonth, next, 'העתקה לחודש הבא');
-    }
-
-    function copyVariableTopicsToNextMonth() {
-      const next = shiftMonthKey(state.currentMonth, 1);
-      copyVariableTopicsFromSourceToTarget(state.currentMonth, next, 'העתקת נושאי משתנות לחודש הבא');
-    }
+    function copyFixedFromPrevMonth() { copyFixedFromSourceToTarget(shiftMonthKey(state.currentMonth, -1), state.currentMonth, 'העתקה מחודש קודם'); }
+    function copyVariableTopicsFromPrevMonth() { copyVariableTopicsFromSourceToTarget(shiftMonthKey(state.currentMonth, -1), state.currentMonth, 'העתקת נושאי משתנות מחודש קודם'); }
+    function rolloverFixedToNextMonth() { copyFixedFromSourceToTarget(state.currentMonth, shiftMonthKey(state.currentMonth, 1), 'העתקה לחודש הבא'); }
+    function copyVariableTopicsToNextMonth() { copyVariableTopicsFromSourceToTarget(state.currentMonth, shiftMonthKey(state.currentMonth, 1), 'העתקת נושאי משתנות לחודש הבא'); }
 
     function renderInstallments() {
       document.getElementById('installmentsList').innerHTML = state.installments.map(cc => {
@@ -1353,29 +1201,16 @@ service cloud.firestore {
         const paidThisMonth = !!(cc.paidMonths && cc.paidMonths[state.currentMonth]);
         return `
           <div class="rounded-2xl border ${cc.status === 'active' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50 opacity-75'} p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-extrabold text-rose-900 text-base">${cc.name}</div>
-              <span class="text-xs px-2.5 py-1 rounded-full font-bold ${cc.status === 'active' ? 'bg-rose-600 text-white' : 'bg-slate-300 text-slate-800'}">${cc.status === 'active' ? `תשלום ${cc.current}/${cc.total}` : 'הסתיים'}</span>
-            </div>
+            <div class="flex items-center justify-between gap-2"><div class="font-extrabold text-rose-900 text-base">${cc.name}</div><span class="text-xs px-2.5 py-1 rounded-full font-bold ${cc.status === 'active' ? 'bg-rose-600 text-white' : 'bg-slate-300 text-slate-800'}">${cc.status === 'active' ? `תשלום ${cc.current}/${cc.total}` : 'הסתיים'}</span></div>
             <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-rose-100"><div class="h-full bg-rose-600" style="width:${pct}%"></div></div>
-            <div class="grid grid-cols-3 gap-2 text-xs">
-              <div><span class="text-slate-500">חודשי:</span> <strong>${fmtILS(cc.monthly)}</strong></div>
-              <div><span class="text-slate-500">נותרו:</span> <strong>${cc.status === 'active' ? remCount : 0}</strong></div>
-              <div><span class="text-slate-500">יתרה:</span> <strong>${fmtILS(remSum)}</strong></div>
-            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs"><div><span class="text-slate-500">חודשי:</span> <strong>${fmtILS(cc.monthly)}</strong></div><div><span class="text-slate-500">נותרו:</span> <strong>${cc.status === 'active' ? remCount : 0}</strong></div><div><span class="text-slate-500">יתרה:</span> <strong>${fmtILS(remSum)}</strong></div></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-rose-100">
-              <button onclick="toggleInstallmentPaid('${cc.id}')" class="text-xs px-3 py-1.5 rounded-xl font-bold ${paidThisMonth ? 'bg-emerald-600 text-white' : 'bg-white text-rose-700 border border-rose-200'}">
-                ${paidThisMonth ? '✓ שולם החודש' : 'סמן כשולם החודש'}
-              </button>
-              <div class="flex items-center gap-2 text-xs">
-                <button onclick="editInstallment('${cc.id}')" class="text-indigo-700 font-bold hover:underline">עריכה</button>
-                <button onclick="deleteInstallment('${cc.id}')" class="text-rose-700 font-bold hover:underline">מחיקה</button>
-              </div>
+              <button onclick="toggleInstallmentPaid('${cc.id}')" class="text-xs px-3 py-1.5 rounded-xl font-bold ${paidThisMonth ? 'bg-emerald-600 text-white' : 'bg-white text-rose-700 border border-rose-200'}">${paidThisMonth ? '✓ שולם החודש' : 'סמן כשולם החודש'}</button>
+              <div class="flex items-center gap-2 text-xs"><button onclick="editInstallment('${cc.id}')" class="text-indigo-700 font-bold hover:underline">עריכה</button><button onclick="deleteInstallment('${cc.id}')" class="text-rose-700 font-bold hover:underline">מחיקה</button></div>
             </div>
           </div>
         `;
       }).join('');
-
       const labels = [], data = [], baseDate = new Date(2026, 11, 1);
       for (let m = 0; m < 12; m++) {
         const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + m, 1);
@@ -1385,52 +1220,30 @@ service cloud.firestore {
         data.push(sum);
       }
       if (charts.cc) charts.cc.destroy();
-      charts.cc = new Chart(document.getElementById('installmentsForecastChart'), {
-        type: 'bar',
-        data: { labels, datasets: [{ label: 'התחייבות אשראי חודשית (₪)', data, backgroundColor: '#e11d48', borderRadius: 8 }] },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+      charts.cc = new Chart(document.getElementById('installmentsForecastChart'), { type: 'bar', data: { labels, datasets: [{ label: 'התחייבות אשראי חודשית (₪)', data, backgroundColor: '#e11d48', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false } });
     }
 
     function renderCategories() {
       const items = getMonthItems();
       const summary = computeMonthSummary();
       const groups = ['דיור וחינוך', 'מחיה ותחבורה', 'בריאות וטיפוח', 'פנאי וחו״ל', 'פיננסים והכנסות'];
-      const groupedHtml = groups.map(grp => {
+      document.getElementById('categoriesGrid').className = 'space-y-5';
+      document.getElementById('categoriesGrid').innerHTML = groups.map(grp => {
         const cats = state.categories.filter(c => (c.group || 'פיננסים והכנסות') === grp);
         if (!cats.length) return '';
         const cards = cats.map(cat => {
-          const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + Number(i.amount || 0), 0)
-            + (cat.id === 'credit' ? summary.creditMonthly : 0);
+          const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + itemEffectiveAmount(i), 0) + (cat.id === 'credit' ? summary.creditMonthly : 0);
           const pct = cat.budget ? Math.min(100, Math.round((spent / cat.budget) * 100)) : 0;
           return `
             <div class="glass-card rounded-2xl p-4 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 font-bold text-[#0f2342]">
-                  <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:${cat.color}">${cat.icon}</span>
-                  <span>${cat.name}</span>
-                </div>
-                <button onclick="editCategoryBudget('${cat.id}')" class="text-xs text-indigo-600 font-bold hover:underline">תקציב</button>
-              </div>
-              <div class="flex justify-between text-xs text-slate-600">
-                <span>ניצול: <strong>${fmtILS(spent)}</strong></span>
-                <span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full" style="width:${pct}%; background:${pct >= 100 ? '#dc2626' : pct >= 80 ? '#f59e0b' : cat.color}"></div>
-              </div>
+              <div class="flex items-center justify-between"><div class="flex items-center gap-2 font-bold text-[#0f2342]"><span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:${cat.color}">${cat.icon}</span><span>${cat.name}</span></div><button onclick="editCategoryBudget('${cat.id}')" class="text-xs text-indigo-600 font-bold hover:underline">תקציב</button></div>
+              <div class="flex justify-between text-xs text-slate-600"><span>נספר: <strong>${fmtILS(spent)}</strong></span><span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span></div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full" style="width:${pct}%; background:${pct >= 100 ? '#dc2626' : pct >= 80 ? '#f59e0b' : cat.color}"></div></div>
             </div>
           `;
         }).join('');
-        return `
-          <div class="space-y-2.5">
-            <h3 class="text-sm font-extrabold text-[#0f2342] border-r-4 border-[#0f2342] pr-2.5">${grp}</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div>
-          </div>
-        `;
+        return `<div class="space-y-2.5"><h3 class="text-sm font-extrabold text-[#0f2342] border-r-4 border-[#0f2342] pr-2.5">${grp}</h3><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div></div>`;
       }).join('');
-      document.getElementById('categoriesGrid').className = 'space-y-5';
-      document.getElementById('categoriesGrid').innerHTML = groupedHtml;
     }
 
     function renderReports() {
@@ -1444,11 +1257,7 @@ service cloud.firestore {
         netSeries.push(s.balance + ccSaved);
       }
       if (charts.cf12) charts.cf12.destroy();
-      charts.cf12 = new Chart(document.getElementById('cashflow12Chart'), {
-        type: 'line',
-        data: { labels, datasets: [{ label: 'תזרים חודשי צפוי', data: netSeries, borderColor: '#0f2342', backgroundColor: 'rgba(15, 35, 66, 0.12)', fill: true, tension: 0.3 }] },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+      charts.cf12 = new Chart(document.getElementById('cashflow12Chart'), { type: 'line', data: { labels, datasets: [{ label: 'תזרים חודשי צפוי (כולל תכנון)', data: netSeries, borderColor: '#0f2342', backgroundColor: 'rgba(15, 35, 66, 0.12)', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } });
       document.getElementById('recommendationsList').innerHTML = [
         '✈️ <strong>חופשות / חו״ל (6,100 ₪)</strong> ו-<strong>כרטיס טיסה (2,734 ₪)</strong> — ודאו שאין חפיפה בין התקציב לתשלומי האשראי.',
         '💳 <strong>מוצרי חשמל (2,835 ₪/חודש)</strong> מסתיים לאחר תשלום 6/6 — בינואר 2027 יתפנו 2,835 ₪ בתזרים.'
@@ -1457,11 +1266,7 @@ service cloud.firestore {
 
     function renderExtraBalances() {
       document.getElementById('extraBalancesGrid').innerHTML = state.extraBalances.map(b => `
-        <div class="glass-card rounded-2xl p-4 space-y-1">
-          <div class="font-bold text-[#0f2342]">${b.name}</div>
-          <div class="text-xl font-extrabold ${b.amount < 0 ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(b.amount)}</div>
-          <div class="text-xs text-slate-500">${b.note}</div>
-        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-1"><div class="font-bold text-[#0f2342]">${b.name}</div><div class="text-xl font-extrabold ${b.amount < 0 ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(b.amount)}</div><div class="text-xs text-slate-500">${b.note}</div></div>
       `).join('');
     }
 
@@ -1533,8 +1338,8 @@ service cloud.firestore {
       const val = prompt(`סכום מתוכנן (הקצאה) עבור "${item.desc}" לחודש ${state.currentMonth} (₪):`, currentPlanned);
       if (val === null) return;
       item.plannedAmount = Math.max(0, Number(val) || 0);
-      saveState(`עדכון תכנון "${item.desc}" ל-${fmtILS(item.plannedAmount)}`);
-      showToast('התכנון עודכן');
+      saveState(`עדכון תכנון "${item.desc}" ל-${fmtILS(item.plannedAmount)} (נספר במאזן)`);
+      showToast('התכנון עודכן ונספר במאזן');
     }
 
     function addPurchaseToItem(id) {
@@ -1546,8 +1351,9 @@ service cloud.firestore {
       if (added <= 0) return showToast('הזן סכום גדול מ-0');
       item.amount = Number(item.amount || 0) + added;
       item.paid = true;
-      saveState(`הוספת קנייה ${fmtILS(added)} ל-"${item.desc}" (סה"כ ביצוע: ${fmtILS(item.amount)})`);
-      showToast(`נוספו ${fmtILS(added)} לביצוע של ${item.desc}`);
+      const over = itemOverrun(item);
+      saveState(`הוספת קנייה ${fmtILS(added)} ל-"${item.desc}" (ביצוע: ${fmtILS(item.amount)}${over > 0 ? `, חריגה: ${fmtILS(over)}` : ''})`);
+      showToast(over > 0 ? `נוסף + חריגה ${fmtILS(over)}` : `נוספו ${fmtILS(added)} לביצוע`);
     }
 
     function saveExpenseForm(e) {
@@ -1581,7 +1387,7 @@ service cloud.firestore {
         saveState(`הוספת תנועה: ${payload.desc} (${fmtILS(payload.amount)})`);
       }
       closeModal('expenseModal');
-      showToast('התנועה נשמרה בהצלחה');
+      showToast('התנועה נשמרה ועודכנה');
     }
 
     function deleteItem(id) {
@@ -1606,19 +1412,38 @@ service cloud.firestore {
       if (!raw) return showToast('הזן משפט קצר להוצאה');
       const amtMatch = raw.match(/(\d+(?:[.,]\d+)?)/);
       const amount = amtMatch ? Number(amtMatch[1].replace(',', '.')) : 0;
+      if (!amount) return showToast('לא זוהה סכום במשפט');
       const buyer = raw.includes('גלית') ? 'גלית' : (raw.includes('יבגני') ? 'יבגני' : state.profile);
-      let category = 'הוצאות אישיות וטיפוח';
-      if (/סופר|אוכל|ירקות|מכולת/.test(raw)) category = 'מזון ומשק בית';
-      else if (/דלק|פנגו|רכב|חניה/.test(raw)) category = 'רכב ותחבורה';
-      else if (/קפה|ארומה|מסעדה|בילוי/.test(raw)) category = 'מסעדות ובילויים';
-      else if (/פארם|תרופות|רופא/.test(raw)) category = 'בריאות';
+
+      const items = getMonthItems();
+      const vars = items.filter(i => i.type === 'variable');
+      const matched = vars.find(i => {
+        const tokens = String(i.desc || '').toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+        return tokens.some(t => raw.toLowerCase().includes(t));
+      }) || (
+        /סופר|אוכל|ירקות|מכולת/.test(raw) ? vars.find(i => i.category === 'מזון ומשק בית') :
+        /דלק|פנגו|רכב|חניה/.test(raw) ? vars.find(i => i.desc.includes('דלק')) :
+        /קפה|ארומה|מסעדה|בילוי/.test(raw) ? vars.find(i => i.category === 'מסעדות ובילויים') :
+        null
+      );
+
+      if (matched) {
+        matched.amount = Number(matched.amount || 0) + amount;
+        matched.buyer = buyer;
+        matched.paid = true;
+        const over = itemOverrun(matched);
+        document.getElementById('quickTextInput').value = '';
+        saveState(`הזנה מהירה: +${fmtILS(amount)} ל-"${matched.desc}" (ביצוע ${fmtILS(matched.amount)}${over > 0 ? `, חריגה ${fmtILS(over)}` : ''})`);
+        showToast(over > 0 ? `עודכן "${matched.desc}" — חריגה ${fmtILS(over)}` : `עודכן "${matched.desc}" ל-${fmtILS(matched.amount)}`);
+        return;
+      }
+
       openQuickExpenseModal();
-      document.getElementById('expAmount').value = amount || '';
-      document.getElementById('expPlanned').value = amount || '';
+      document.getElementById('expAmount').value = amount;
+      document.getElementById('expPlanned').value = amount;
       document.getElementById('expBuyer').value = buyer;
       document.getElementById('expDesc').value = raw;
-      populateCategorySelect(category);
-      showToast('זוהה אוטומטית — אשר ושמור');
+      showToast('לא נמצא נושא קיים — פתחתי טופס ליצירה');
     }
 
     function openInstallmentModal() {
@@ -1652,23 +1477,9 @@ service cloud.firestore {
       const id = document.getElementById('ccId').value;
       const current = Math.max(1, Number(document.getElementById('ccCurrent').value || 1));
       const total = Math.max(current, Number(document.getElementById('ccTotal').value || 1));
-      const payload = {
-        id: id || ('cc-' + Date.now()),
-        name: document.getElementById('ccName').value.trim(),
-        monthly: Number(document.getElementById('ccMonthly').value || 0),
-        current, total,
-        buyer: document.getElementById('ccBuyer').value,
-        category: document.getElementById('ccCategory').value,
-        status: current <= total ? 'active' : 'completed'
-      };
-      if (id) {
-        const idx = state.installments.findIndex(c => c.id === id);
-        if (idx !== -1) state.installments[idx] = { ...state.installments[idx], ...payload };
-        saveState(`עריכת תשלומים: ${payload.name}`);
-      } else {
-        state.installments.unshift({ ...payload, paidMonths: {} });
-        saveState(`הוספת עסקת תשלומים: ${payload.name}`);
-      }
+      const payload = { id: id || ('cc-' + Date.now()), name: document.getElementById('ccName').value.trim(), monthly: Number(document.getElementById('ccMonthly').value || 0), current, total, buyer: document.getElementById('ccBuyer').value, category: document.getElementById('ccCategory').value, status: current <= total ? 'active' : 'completed' };
+      if (id) { const idx = state.installments.findIndex(c => c.id === id); if (idx !== -1) state.installments[idx] = { ...state.installments[idx], ...payload }; saveState(`עריכת תשלומים: ${payload.name}`); }
+      else { state.installments.unshift({ ...payload, paidMonths: {} }); saveState(`הוספת עסקת תשלומים: ${payload.name}`); }
       closeModal('installmentModal');
       showToast('עסקת התשלומים נשמרה');
     }
@@ -1692,11 +1503,7 @@ service cloud.firestore {
 
     function advanceInstallmentsMonth() {
       let movedToHistory = 0;
-      state.installments.forEach(cc => {
-        if (cc.status !== 'active') return;
-        if (cc.current < cc.total) cc.current += 1;
-        else { cc.status = 'completed'; movedToHistory++; }
-      });
+      state.installments.forEach(cc => { if (cc.status !== 'active') return; if (cc.current < cc.total) cc.current += 1; else { cc.status = 'completed'; movedToHistory++; } });
       saveState(`קידום תשלומי אשראי בחודש (${movedToHistory} הסתיימו)`);
       showToast('לוח התשלומים עודכן');
     }
@@ -1717,96 +1524,17 @@ service cloud.firestore {
       saveState(`עדכון תקציב ${cat.name} ל-${fmtILS(cat.budget)}`);
     }
 
-    function setLocalProfile(name) {
-      state.profile = name;
-      saveState(`החלפת משתמש פעיל ל-${name}`);
-      closeModal('authModal');
-      showToast(`מחובר כ-${name}`);
-    }
-
-    function previewReceipt(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = document.getElementById('receiptPreview');
-        img.src = reader.result;
-        img.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function exportCSV() {
-      const items = getMonthItems();
-      const lines = ['סוג,קטגוריה,תיאור,תכנון,ביצוע,מבצע,אמצעי,שולם'];
-      items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.plannedAmount ?? i.amount, i.amount, i.buyer, i.method, i.paid ? 'כן' : 'לא'].join(',')));
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Litvin_Finance_${state.currentMonth}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Litvin_Finance_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importBackupJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.months) {
-            state = parsed;
-            if (!state.budgetAllocations) state.budgetAllocations = {};
-            saveState('שחזור גיבוי JSON');
-            showToast('הגיבוי שוחזר בהצלחה');
-          }
-        } catch { showToast('קובץ גיבוי לא תקין'); }
-      };
-      reader.readAsText(file);
-    }
-
+    function setLocalProfile(name) { state.profile = name; saveState(`החלפת משתמש פעיל ל-${name}`); closeModal('authModal'); showToast(`מחובר כ-${name}`); }
+    function previewReceipt(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const img = document.getElementById('receiptPreview'); img.src = reader.result; img.classList.remove('hidden'); }; reader.readAsDataURL(file); }
+    function exportCSV() { const items = getMonthItems(); const lines = ['סוג,קטגוריה,תיאור,תכנון,ביצוע,חריגה,מבצע,אמצעי,שולם']; items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.plannedAmount ?? i.amount, i.amount, itemOverrun(i), i.buyer, i.method, i.paid ? 'כן' : 'לא'].join(','))); const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Litvin_Finance_${state.currentMonth}.csv`; a.click(); URL.revokeObjectURL(url); }
+    function exportBackupJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Litvin_Finance_Backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); }
+    function importBackupJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (parsed && parsed.months) { state = parsed; if (!state.budgetAllocations) state.budgetAllocations = {}; saveState('שחזור גיבוי JSON'); showToast('הגיבוי שוחזר בהצלחה'); } } catch { showToast('קובץ גיבוי לא תקין'); } }; reader.readAsText(file); }
     function installPwaHint() { showToast('בנייד: לחץ על שיתוף / תפריט הדפדפן ← "הוסף למסך הבית"'); }
-
-    function initDynamicPwa() {
-      try {
-        const manifest = {
-          name: 'Litvin Finance', short_name: 'Litvin Finance', lang: 'he', dir: 'rtl',
-          start_url: '.', display: 'standalone', background_color: '#f6f8fb', theme_color: '#0f2342'
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const link = document.getElementById('pwaManifestLink');
-        if (link) link.href = URL.createObjectURL(blob);
-      } catch (e) { console.warn(e); }
-    }
+    function initDynamicPwa() { try { const manifest = { name: 'Litvin Finance', short_name: 'Litvin Finance', lang: 'he', dir: 'rtl', start_url: '.', display: 'standalone', background_color: '#f6f8fb', theme_color: '#0f2342' }; const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' }); const link = document.getElementById('pwaManifestLink'); if (link) link.href = URL.createObjectURL(blob); } catch (e) { console.warn(e); } }
 
     function loadFirebaseConfig() { try { return JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || 'null'); } catch { return null; } }
-    function hydrateFirebaseInputs() {
-      const cfg = loadFirebaseConfig();
-      if (!cfg) return;
-      document.getElementById('fbApiKey').value = cfg.apiKey || '';
-      document.getElementById('fbAuthDomain').value = cfg.authDomain || '';
-      document.getElementById('fbProjectId').value = cfg.projectId || '';
-      document.getElementById('fbAppId').value = cfg.appId || '';
-      document.getElementById('fbAllowedEmails').value = (cfg.allowedEmails || []).join(', ');
-    }
-    function updateSyncBadge(text, mode = 'local') {
-      const badge = document.getElementById('syncBadge');
-      const box = document.getElementById('authStatusBox');
-      if (badge) badge.textContent = text;
-      if (box) box.textContent = mode === 'live' ? `מחובר לענן: ${cloud.user?.email || state.profile} (סנכרון חי פעיל)` : 'מצב מקומי פעיל — הזן הגדרות Firebase לסנכרון ענן.';
-    }
+    function hydrateFirebaseInputs() { const cfg = loadFirebaseConfig(); if (!cfg) return; document.getElementById('fbApiKey').value = cfg.apiKey || ''; document.getElementById('fbAuthDomain').value = cfg.authDomain || ''; document.getElementById('fbProjectId').value = cfg.projectId || ''; document.getElementById('fbAppId').value = cfg.appId || ''; document.getElementById('fbAllowedEmails').value = (cfg.allowedEmails || []).join(', '); }
+    function updateSyncBadge(text, mode = 'local') { const badge = document.getElementById('syncBadge'); const box = document.getElementById('authStatusBox'); if (badge) badge.textContent = text; if (box) box.textContent = mode === 'live' ? `מחובר לענן: ${cloud.user?.email || state.profile} (סנכרון חי פעיל)` : 'מצב מקומי פעיל — הזן הגדרות Firebase לסנכרון ענן.'; }
     async function initFirebaseIfConfigured() {
       hydrateFirebaseInputs();
       const cfg = loadFirebaseConfig();
@@ -1818,27 +1546,13 @@ service cloud.firestore {
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
         ]);
         const app = initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId }, 'litvin-finance-app');
-        cloud.auth = authMod.getAuth(app);
-        cloud.db = fsMod.getFirestore(app);
-        cloud._authMod = authMod;
-        cloud._fsMod = fsMod;
-        cloud.enabled = true;
+        cloud.auth = authMod.getAuth(app); cloud.db = fsMod.getFirestore(app); cloud._authMod = authMod; cloud._fsMod = fsMod; cloud.enabled = true;
         authMod.onAuthStateChanged(cloud.auth, (user) => {
           const allowed = (cfg.allowedEmails || []).map(e => e.toLowerCase().trim()).filter(Boolean);
-          if (user && allowed.length && !allowed.includes((user.email || '').toLowerCase())) {
-            showToast('החשבון אינו מורשה למשפחת ליטבין');
-            authMod.signOut(cloud.auth);
-            return;
-          }
+          if (user && allowed.length && !allowed.includes((user.email || '').toLowerCase())) { showToast('החשבון אינו מורשה למשפחת ליטבין'); authMod.signOut(cloud.auth); return; }
           cloud.user = user;
-          if (user) {
-            state.profile = user.email || state.profile;
-            updateSyncBadge('ענן מחובר', 'live');
-            subscribeFirestoreState();
-          } else {
-            if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
-            updateSyncBadge('ממתין להתחברות Google', 'local');
-          }
+          if (user) { state.profile = user.email || state.profile; updateSyncBadge('ענן מחובר', 'live'); subscribeFirestoreState(); }
+          else { if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; } updateSyncBadge('ממתין להתחברות Google', 'local'); }
           renderAll();
         });
       } catch (err) { console.error(err); updateSyncBadge('שגיאת ענן — מקומי', 'local'); }
@@ -1850,66 +1564,15 @@ service cloud.firestore {
       const ref = doc(cloud.db, 'litvin_finance', 'family_budget');
       cloud.unsub = onSnapshot(ref, (snap) => {
         if (cloud.saving) return;
-        if (snap.exists()) {
-          const remote = snap.data();
-          if (remote && remote.months) {
-            state = { ...state, ...remote };
-            if (!state.budgetAllocations) state.budgetAllocations = {};
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-          }
-        } else {
-          setDoc(ref, { ...state, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
-        }
+        if (snap.exists()) { const remote = snap.data(); if (remote && remote.months) { state = { ...state, ...remote }; if (!state.budgetAllocations) state.budgetAllocations = {}; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); } }
+        else { setDoc(ref, { ...state, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {}); }
       }, () => showToast('שגיאה בסנכרון Firestore'));
     }
-    async function syncStateToCloud() {
-      if (!cloud.enabled || !cloud.user || !cloud.db) return;
-      try {
-        cloud.saving = true;
-        const { doc, setDoc } = cloud._fsMod;
-        const ref = doc(cloud.db, 'litvin_finance', 'family_budget');
-        await setDoc(ref, { ...state, updatedAt: new Date().toISOString(), updatedBy: cloud.user.email }, { merge: true });
-      } catch (e) { console.error(e); }
-      finally { setTimeout(() => { cloud.saving = false; }, 250); }
-    }
-    async function saveAndConnectFirebase() {
-      const cfg = {
-        apiKey: document.getElementById('fbApiKey').value.trim(),
-        authDomain: document.getElementById('fbAuthDomain').value.trim(),
-        projectId: document.getElementById('fbProjectId').value.trim(),
-        appId: document.getElementById('fbAppId').value.trim(),
-        allowedEmails: document.getElementById('fbAllowedEmails').value.split(',').map(s => s.trim()).filter(Boolean)
-      };
-      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return showToast('מלא apiKey, projectId ו-appId');
-      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
-      closeModal('firebaseModal');
-      showToast('הגדרות Firebase נשמרו — טוען חיבור...');
-      await initFirebaseIfConfigured();
-    }
-    function clearFirebaseConfig() {
-      localStorage.removeItem(FB_CONFIG_KEY);
-      if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
-      cloud.enabled = false;
-      cloud.user = null;
-      updateSyncBadge('מצב מקומי / דמו', 'local');
-      showToast('החיבור לענן נותק');
-    }
-    async function signInWithGoogleCloud() {
-      if (!cloud.enabled || !cloud.auth) return showToast('הגדר תחילה Firebase בהגדרות');
-      try {
-        const provider = new cloud._authMod.GoogleAuthProvider();
-        await cloud._authMod.signInWithPopup(cloud.auth, provider);
-        closeModal('authModal');
-        showToast('התחברת בהצלחה עם Google');
-      } catch { showToast('ההתחברות בוטלה או נכשלה'); }
-    }
-    async function signOutCloud() {
-      if (cloud.enabled && cloud.auth) await cloud._authMod.signOut(cloud.auth);
-      cloud.user = null;
-      updateSyncBadge('מצב מקומי / דמו', 'local');
-      showToast('התנתקת מהענן');
-    }
+    async function syncStateToCloud() { if (!cloud.enabled || !cloud.user || !cloud.db) return; try { cloud.saving = true; const { doc, setDoc } = cloud._fsMod; await setDoc(doc(cloud.db, 'litvin_finance', 'family_budget'), { ...state, updatedAt: new Date().toISOString(), updatedBy: cloud.user.email }, { merge: true }); } catch (e) { console.error(e); } finally { setTimeout(() => { cloud.saving = false; }, 250); } }
+    async function saveAndConnectFirebase() { const cfg = { apiKey: document.getElementById('fbApiKey').value.trim(), authDomain: document.getElementById('fbAuthDomain').value.trim(), projectId: document.getElementById('fbProjectId').value.trim(), appId: document.getElementById('fbAppId').value.trim(), allowedEmails: document.getElementById('fbAllowedEmails').value.split(',').map(s => s.trim()).filter(Boolean) }; if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return showToast('מלא apiKey, projectId ו-appId'); localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg)); closeModal('firebaseModal'); showToast('הגדרות Firebase נשמרו — טוען חיבור...'); await initFirebaseIfConfigured(); }
+    function clearFirebaseConfig() { localStorage.removeItem(FB_CONFIG_KEY); if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; } cloud.enabled = false; cloud.user = null; updateSyncBadge('מצב מקומי / דמו', 'local'); showToast('החיבור לענן נותק'); }
+    async function signInWithGoogleCloud() { if (!cloud.enabled || !cloud.auth) return showToast('הגדר תחילה Firebase בהגדרות'); try { await cloud._authMod.signInWithPopup(cloud.auth, new cloud._authMod.GoogleAuthProvider()); closeModal('authModal'); showToast('התחברת בהצלחה עם Google'); } catch { showToast('ההתחברות בוטלה או נכשלה'); } }
+    async function signOutCloud() { if (cloud.enabled && cloud.auth) await cloud._authMod.signOut(cloud.auth); cloud.user = null; updateSyncBadge('מצב מקומי / דמו', 'local'); showToast('התנתקת מהענן'); }
 
     Object.assign(window, {
       openModal, closeModal, switchTab, switchRecurringSubTab, changeMonth,
