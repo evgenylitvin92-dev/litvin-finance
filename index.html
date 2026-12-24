@@ -800,14 +800,14 @@ service cloud.firestore {
       const alloc = getMonthStripAllocations(month);
 
       const barClass = (pct) => pct > 100 ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
-      const makeCard = ({ title, main, sub, pct, color, editInputId }) => `
+      const makeCard = ({ title, main, sub, pct, color, valueClass, editInputId }) => `
         <div class="glass-card rounded-2xl p-3 flex flex-col justify-between gap-2">
           <div>
             <div class="flex items-center justify-between gap-1">
               <div class="text-[11px] font-bold text-slate-500 truncate">${title}</div>
               ${editInputId ? `<button type="button" onclick="openStripBudgetsModal('${editInputId}')" class="text-[11px] text-slate-400 hover:text-[#0f2342]" title="ערוך תקציב חודשי">✎</button>` : ''}
             </div>
-            <div class="text-base font-extrabold text-[#0f2342] mt-0.5">${main}</div>
+            <div class="text-base font-extrabold ${valueClass || 'text-[#0f2342]'} mt-0.5">${main}</div>
             <div class="text-[11px] text-slate-500 mt-0.5 truncate">${sub}</div>
           </div>
           <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
@@ -821,11 +821,15 @@ service cloud.firestore {
         const hasBudget = Number(budget) > 0;
         const remaining = Number(budget || 0) - spent;
         const pct = hasBudget ? (spent / Number(budget)) * 100 : (spent > 0 ? 100 : 0);
+        const isOver = hasBudget && remaining < 0;
         return {
-          main: hasBudget ? `נותר: ${fmtILS(remaining)}` : `הוצא: ${fmtILS(spent)}`,
+          main: hasBudget
+            ? (isOver ? `חריגה: ${fmtILS(Math.abs(remaining))}` : `נותר: ${fmtILS(remaining)}`)
+            : `הוצא: ${fmtILS(spent)}`,
           sub: hasBudget ? `ניצול ${Math.round(pct)}% (${fmtILS(spent)} / ${fmtILS(budget)})` : 'ללא תקציב מוגדר',
           pct,
-          color: barClass(pct)
+          color: barClass(pct),
+          valueClass: isOver ? 'text-rose-700' : 'text-[#0f2342]'
         };
       };
 
@@ -843,7 +847,8 @@ service cloud.firestore {
           main: fmtILS(summary.balance),
           sub: `${fmtILS(summary.totalExpenses)} / ${fmtILS(summary.income)}`,
           pct: balPct,
-          color: summary.balance < 0 ? 'bg-rose-600' : 'bg-emerald-600'
+          color: summary.balance < 0 ? 'bg-rose-600' : 'bg-emerald-600',
+          valueClass: summary.balance < 0 ? 'text-rose-700' : 'text-emerald-700'
         }),
         makeCard({ title: 'ניצול אישיות גלית', ...galit, editInputId: 'sbGalit' }),
         makeCard({ title: 'ניצול אישיות יבגני', ...yevgeny, editInputId: 'sbYevgeny' }),
