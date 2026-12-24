@@ -112,7 +112,7 @@
       <!-- Top 7-Card Budget Strip -->
       <div class="space-y-2 no-print">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-600">תקציבים ויתרות לחודש (כולל תכנון פעיל וחריגות)</span>
+          <span class="text-xs font-bold text-slate-600">ניצול בפועל ויתרה נותרת (0 בתחילת החודש · תכנון נספר בתחזית ולא כניצול)</span>
           <button type="button" onclick="openStripBudgetsModal()" class="text-xs font-bold text-[#0f2342] bg-white border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl">
             ⚙️ הגדר תקציב לכרטיסיות
           </button>
@@ -127,7 +127,7 @@
           <span>⚡</span>
           <span>הזנה במשפט:</span>
         </div>
-        <input id="quickTextInput" type="text" placeholder='לדוגמה: "גלית 250 סופר" או "יבגני דלק 180" (יעדכן אוטומטית ביצוע וחריגה)' class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2342]/20" />
+        <input id="quickTextInput" type="text" placeholder='לדוגמה: "גלית 250 סופר" או "יבגני 120 אישי" (מעדכן ביצוע, יתרה וחריגה)' class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2342]/20" />
         <button onclick="parseQuickText()" class="bg-[#0f2342] hover:bg-[#1a365d] text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0">זהה והעדכן</button>
       </div>
 
@@ -139,11 +139,11 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-extrabold text-[#0f2342] text-base sm:text-lg">תכנון מול ביצוע — נספר אוטומטית במאזן החודשי</h2>
-              <p class="text-xs text-slate-500">כל עוד הביצוע 0 (היערכות לחודש הבא), התכנון נספר בתחזית. הזנת קנייה מעדכנת ביצוע וחריגה בזמן אמת.</p>
+              <h2 class="font-extrabold text-[#0f2342] text-base sm:text-lg">תכנון מול ביצוע — סנכרון חי עם הוצאות משתנות</h2>
+              <p class="text-xs text-slate-500">התכנון נספר בתחזית המינוס/פלוס של החודש, אבל מוצג כ<strong>תכנון</strong> ולא כניצול. עדכון כאן מעדכן אוטומטית את הוצאות משתנות.</p>
             </div>
-            <button type="button" onclick="switchTab('recurring')" class="text-xs font-bold text-[#0f2342] bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl">
-              קבועות והכנסות ←
+            <button type="button" onclick="switchTab('transactions')" class="text-xs font-bold text-[#0f2342] bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl">
+              למעבר להוצאות משתנות ←
             </button>
           </div>
           <div id="plannedVsActualGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
@@ -156,11 +156,11 @@
               <div id="plannedVarTotalDisplay" class="text-lg font-extrabold text-indigo-800">₪0</div>
             </div>
             <div>
-              <div class="text-xs text-slate-500">סה״כ נספר (קבועות + אשראי + משתנות אפקטיבי)</div>
+              <div class="text-xs text-slate-500">תחזית הוצאות לחודש (כולל תכנון)</div>
               <div id="plannedTotalDisplay" class="text-lg font-extrabold text-[#0f2342]">₪0</div>
             </div>
             <div>
-              <div class="text-xs text-emerald-700 font-semibold">שולם בפועל</div>
+              <div class="text-xs text-emerald-700 font-semibold">ניצול בפועל (שולם)</div>
               <div id="paidTotalDisplay" class="text-lg font-extrabold text-emerald-700">₪0</div>
             </div>
             <div>
@@ -169,7 +169,7 @@
             </div>
           </div>
           <div class="text-xs text-slate-500 bg-slate-100 px-3 py-2 rounded-xl">
-            ✓ ללא ספירה כפולה: max(ביצוע, תכנון) למשתנות; אשראי נספר פעם אחת.
+            ✓ טיפוח בקבועות · הוצאות אישיות (בזבוזים) בנפרד · ללא ספירה כפולה.
           </div>
         </div>
 
@@ -183,11 +183,11 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קטגוריה (כולל תכנון פעיל)</h3>
+            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קטגוריה (כולל תכנון בתחזית)</h3>
             <div class="h-72"><canvas id="categoryChart"></canvas></div>
           </div>
           <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="font-bold text-[#0f2342] mb-3">השוואה חודשית (הכנסות מול הוצאות)</h3>
+            <h3 class="font-bold text-[#0f2342] mb-3">השוואה חודשית (הכנסות מול תחזית הוצאות)</h3>
             <div class="h-72"><canvas id="comparisonChart"></canvas></div>
           </div>
         </div>
@@ -205,8 +205,8 @@
           <select id="txTypeFilter" onchange="renderTransactions()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
             <option value="all">כל הסוגים</option>
             <option value="income">הכנסות</option>
-            <option value="fixed">הוצאות קבועות</option>
-            <option value="variable">הוצאות משתנות</option>
+            <option value="fixed">הוצאות קבועות (כולל טיפוח)</option>
+            <option value="variable">הוצאות משתנות (כולל אישיות/בזבוזים)</option>
           </select>
           <select id="txBuyerFilter" onchange="renderTransactions()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
             <option value="all">כולם</option>
@@ -241,7 +241,7 @@
 
         <div id="txFixedSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-blue-700">
           <div class="px-4 py-3 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between">
-            <h3 class="font-extrabold text-blue-950 text-sm sm:text-base">2. הוצאות קבועות</h3>
+            <h3 class="font-extrabold text-blue-950 text-sm sm:text-base">2. הוצאות קבועות (כולל טיפוח)</h3>
             <span id="txFixedTotal" class="text-xs sm:text-sm font-extrabold text-blue-900">₪0</span>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
@@ -264,7 +264,7 @@
 
         <div id="txVariableSection" class="glass-card rounded-2xl overflow-hidden border-t-4 border-amber-500">
           <div class="px-4 py-3 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between">
-            <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">3. הוצאות משתנות (תכנון, ביצוע וחריגה)</h3>
+            <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">3. הוצאות משתנות (תכנון, ביצוע, יתרה וחריגה)</h3>
             <span id="txVariableTotal" class="text-xs sm:text-sm font-extrabold text-amber-900">₪0</span>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
@@ -278,7 +278,7 @@
                   <th class="p-3">מבצע</th>
                   <th class="p-3">אמצעי</th>
                   <th class="p-3">ביצוע (₪)</th>
-                  <th class="p-3">חריגה</th>
+                  <th class="p-3">יתרה / חריגה</th>
                   <th class="p-3 no-print">פעולות</th>
                 </tr>
               </thead>
@@ -294,7 +294,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-extrabold text-[#0f2342] text-lg">קבועות והכנסות + תכנון משתנות</h2>
-              <p class="text-xs text-slate-500">קבועות והכנסות מועתקות עם הסכום שלהן. משתנות מועתקות כנושא + תכנון, עם ביצוע 0 ₪ להזנה ידנית בעת קנייה.</p>
+              <p class="text-xs text-slate-500">קבועות (כולל טיפוח) והכנסות מועתקות עם הסכום שלהן. משתנות מועתקות כנושא + תכנון, עם ביצוע 0 ₪ להזנה ידנית בעת קנייה.</p>
             </div>
             <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
               <button type="button" data-subtab="fixed" onclick="switchRecurringSubTab('fixed')" class="rec-subtab subtab-active px-3 py-1.5 rounded-lg text-xs font-bold">הוצאות קבועות</button>
@@ -320,7 +320,7 @@
         </div>
 
         <div id="rec-panel-fixed" class="rec-panel space-y-2">
-          <h3 class="font-extrabold text-blue-950 text-sm">הוצאות קבועות</h3>
+          <h3 class="font-extrabold text-blue-950 text-sm">הוצאות קבועות (כולל טיפוח)</h3>
           <div id="recurringFixedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
@@ -413,14 +413,14 @@
       </div>
       <form onsubmit="saveStripBudgetsForm(event)" class="space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">אישיות גלית (₪)</label><input id="sbGalit" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">אישיות יבגני (₪)</label><input id="sbYevgeny" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">אישיות גלית - בזבוזים (₪)</label><input id="sbGalit" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">אישיות יבגני - בזבוזים (₪)</label><input id="sbYevgeny" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">בילוי זוגי (₪)</label><input id="sbLeisure" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">אוכל וסופרים (₪)</label><input id="sbFood" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">דלק (₪)</label><input id="sbFuel" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">הוצאות חריגות (₪)</label><input id="sbExtra" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         </div>
-        <label class="flex items-center gap-2 text-xs text-slate-600 pt-1"><input id="sbSyncCategories" type="checkbox" checked />סנכרן גם את תקציבי הקטגוריות (אוכל ובילויים)</label>
+        <label class="flex items-center gap-2 text-xs text-slate-600 pt-1"><input id="sbSyncCategories" type="checkbox" checked />סנכרן גם את תקציבי הקטגוריות (אוכל, בילויים ובזבוזים)</label>
         <div class="flex gap-2 pt-2">
           <button type="submit" class="flex-1 bg-[#0f2342] text-white font-bold py-2.5 rounded-xl">שמור לחודש</button>
           <button type="button" onclick="closeModal('stripBudgetsModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">ביטול</button>
@@ -447,7 +447,7 @@
           <div><label class="block text-xs font-bold text-slate-600 mb-1">קטגוריה</label><select id="expCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2"></select></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">מבצע הרכישה</label><select id="expBuyer" class="w-full rounded-xl border border-slate-200 px-3 py-2"><option value="יבגני">יבגני</option><option value="גלית">גלית</option><option value="משותף">משותף</option></select></div>
         </div>
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">תיאור / נושא (למשל: סופר, דלק, בילוי)</label><input id="expDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">תיאור / נושא (למשל: סופר, דלק, בילוי, בזבוז)</label><input id="expDesc" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-600 mb-1">אמצעי תשלום</label><select id="expMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2"><option value="כרטיס אשראי">כרטיס אשראי</option><option value="הוראת קבע">הוראת קבע</option><option value="העברה בנקאית">העברה בנקאית</option><option value="מזומן">מזומן</option></select></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">תאריך</label><input id="expDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2" /></div>
@@ -553,7 +553,8 @@
       { id: 'transport', group: 'מחיה ותחבורה', name: 'רכב ותחבורה', color: '#475569', icon: '🚗', budget: 3094 },
       { id: 'food', group: 'מחיה ותחבורה', name: 'מזון ומשק בית', color: '#16a34a', icon: '🛒', budget: 3760 },
       { id: 'health', group: 'בריאות וטיפוח', name: 'בריאות', color: '#0d9488', icon: '🩺', budget: 906 },
-      { id: 'personal', group: 'בריאות וטיפוח', name: 'הוצאות אישיות וטיפוח', color: '#db2777', icon: '✨', budget: 2009 },
+      { id: 'grooming', group: 'בריאות וטיפוח', name: 'טיפוח', color: '#be185d', icon: '💅', budget: 720 },
+      { id: 'personal', group: 'הוצאות אישיות (בזבוזים)', name: 'הוצאות אישיות (בזבוזים)', color: '#db2777', icon: '🛍️', budget: 1109 },
       { id: 'subscriptions', group: 'פנאי וחו״ל', name: 'מנויים ותקשורת', color: '#4f46e5', icon: '📡', budget: 402 },
       { id: 'leisure', group: 'פנאי וחו״ל', name: 'מסעדות ובילויים', color: '#d97706', icon: '☕', budget: 1290 },
       { id: 'fashion', group: 'בריאות וטיפוח', name: 'ביגוד והנעלה', color: '#9333ea', icon: '🧥', budget: 593 },
@@ -588,9 +589,9 @@
           { id: 'fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, plannedAmount: 355, buyer: 'משותף', method: 'הוראת קבע', paid: true, frequency: 'monthly', active: true, highlight: false },
           { id: 'fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, plannedAmount: 46, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
           { id: 'fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 107, plannedAmount: 107, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-20', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'תספורת יבגני', amount: 140, plannedAmount: 140, buyer: 'יבגני', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-21', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'קרם יבגני', amount: 200, plannedAmount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
-          { id: 'fix-22', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'ציפורניים', amount: 380, plannedAmount: 380, buyer: 'גלית', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-20', type: 'fixed', category: 'טיפוח', desc: 'תספורת יבגני', amount: 140, plannedAmount: 140, buyer: 'יבגני', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-21', type: 'fixed', category: 'טיפוח', desc: 'קרם יבגני', amount: 200, plannedAmount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
+          { id: 'fix-22', type: 'fixed', category: 'טיפוח', desc: 'ציפורניים', amount: 380, plannedAmount: 380, buyer: 'גלית', method: 'מזומן', paid: true, frequency: 'monthly', active: true, highlight: false },
           { id: 'fix-23', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GEMINI', amount: 74, plannedAmount: 74, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
           { id: 'fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, plannedAmount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
           { id: 'fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, plannedAmount: 31, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, frequency: 'monthly', active: true, highlight: false },
@@ -601,8 +602,8 @@
           { id: 'var-1', type: 'variable', category: 'בריאות', desc: 'סופר פארם', amount: 666, plannedAmount: 666, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
           { id: 'var-2', type: 'variable', category: 'בריאות', desc: 'יבגני ויטמינים', amount: 240, plannedAmount: 240, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
           { id: 'var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 3760, plannedAmount: 3760, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-4', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'יבגני הוצאות אישיות', amount: 170, plannedAmount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
-          { id: 'var-5', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'גלית הוצאות אישיות', amount: 939, plannedAmount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: true },
+          { id: 'var-4', type: 'variable', category: 'הוצאות אישיות (בזבוזים)', desc: 'יבגני בזבוזים אישיים', amount: 170, plannedAmount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false },
+          { id: 'var-5', type: 'variable', category: 'הוצאות אישיות (בזבוזים)', desc: 'גלית בזבוזים אישיים', amount: 939, plannedAmount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: true },
           { id: 'var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 250, plannedAmount: 250, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false },
           { id: 'var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 890, plannedAmount: 890, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: false },
           { id: 'var-8', type: 'variable', category: 'מסעדות ובילויים', desc: 'טיול קורס', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'מזומן', paid: false, highlight: false },
@@ -615,7 +616,7 @@
     };
 
     const DEFAULT_INSTALLMENTS = [
-      { id: 'cc-1', name: 'יעיל ביוטי', monthly: 750, current: 2, total: 6, start: '2026-11', buyer: 'גלית', category: 'הוצאות אישיות וטיפוח', status: 'active' },
+      { id: 'cc-1', name: 'יעיל ביוטי', monthly: 750, current: 2, total: 6, start: '2026-11', buyer: 'גלית', category: 'טיפוח', status: 'active' },
       { id: 'cc-2', name: 'ארון', monthly: 1148, current: 1, total: 10, start: '2026-12', buyer: 'משותף', category: 'דיור ומשכנתא', status: 'active' },
       { id: 'cc-3', name: 'מוצרי חשמל', monthly: 2835, current: 5, total: 6, start: '2026-08', buyer: 'משותף', category: 'דיור ומשכנתא', status: 'active' },
       { id: 'cc-4', name: 'כרטיס טיסה', monthly: 2734, current: 3, total: 5, start: '2026-10', buyer: 'משותף', category: 'חופשות ונסיעות', status: 'active' }
@@ -635,6 +636,26 @@
     let charts = {};
     let cloud = { enabled: false, auth: null, db: null, user: null, unsub: null, saving: false };
 
+    function normalizeCategoriesAndItems(parsed) {
+      if (!parsed.categories || !parsed.categories.some(c => c.id === 'grooming')) {
+        parsed.categories = DEFAULT_CATEGORIES;
+      }
+      Object.values(parsed.months || {}).forEach(m => {
+        (m.items || []).forEach(item => {
+          if (item.category === 'הוצאות אישיות וטיפוח') {
+            if (item.type === 'fixed' || /תספורת|קרם|ציפורניים|טיפוח/.test(item.desc || '')) {
+              item.category = 'טיפוח';
+              item.type = 'fixed';
+            } else {
+              item.category = 'הוצאות אישיות (בזבוזים)';
+              item.type = 'variable';
+            }
+          }
+        });
+      });
+      return parsed;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -642,7 +663,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months) {
             if (!parsed.budgetAllocations) parsed.budgetAllocations = {};
-            return parsed;
+            return normalizeCategoriesAndItems(parsed);
           }
         }
       } catch (e) { console.error(e); }
@@ -654,7 +675,7 @@
         installments: DEFAULT_INSTALLMENTS,
         extraBalances: DEFAULT_EXTRA_BALANCES,
         budgetAllocations: {},
-        auditLog: [{ id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'ייבוא מאומת של הוצאות דצמבר.xlsx (ללא כפילויות)' }]
+        auditLog: [{ id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'ייבוא מאומת: טיפוח בקבועות, הוצאות אישיות (בזבוזים) בנפרד' }]
       };
     }
 
@@ -747,17 +768,25 @@
       return planned > 0 && actual > planned ? actual - planned : 0;
     }
 
+    function isPersonalWasteItem(item) {
+      return item.category === 'הוצאות אישיות (בזבוזים)' || (item.type === 'variable' && /בזבוז|אישי/.test(item.desc || ''));
+    }
+
     function getMonthStripAllocations(month = state.currentMonth) {
       state.budgetAllocations = state.budgetAllocations || {};
       if (!state.budgetAllocations[month]) {
-        const budgetByName = Object.fromEntries((state.categories || []).map(c => [c.name, Number(c.budget) || 0]));
-        const personalHalf = (budgetByName['הוצאות אישיות וטיפוח'] || 0) / 2;
+        const items = getMonthItems(month).filter(i => i.type === 'variable');
+        const galitPlan = items.filter(i => isPersonalWasteItem(i) && i.buyer === 'גלית').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0);
+        const yevgenyPlan = items.filter(i => isPersonalWasteItem(i) && i.buyer === 'יבגני').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0);
+        const leisurePlan = items.filter(i => i.category === 'מסעדות ובילויים').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0);
+        const foodPlan = items.filter(i => i.category === 'מזון ומשק בית').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0);
+        const fuelPlan = items.filter(i => i.category === 'רכב ותחבורה' && String(i.desc || '').includes('דלק')).reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0);
         state.budgetAllocations[month] = {
-          galit: personalHalf,
-          yevgeny: personalHalf,
-          leisure: budgetByName['מסעדות ובילויים'] || 0,
-          food: budgetByName['מזון ומשק בית'] || 0,
-          fuel: 0,
+          galit: galitPlan || 550,
+          yevgeny: yevgenyPlan || 550,
+          leisure: leisurePlan || 1290,
+          food: foodPlan || 3760,
+          fuel: fuelPlan || 1000,
           extraordinary: 0
         };
       }
@@ -794,8 +823,10 @@
       if (document.getElementById('sbSyncCategories')?.checked) {
         const foodCat = state.categories.find(c => c.name === 'מזון ומשק בית');
         const leisureCat = state.categories.find(c => c.name === 'מסעדות ובילויים');
+        const personalCat = state.categories.find(c => c.name === 'הוצאות אישיות (בזבוזים)');
         if (foodCat) foodCat.budget = nextAlloc.food;
         if (leisureCat) leisureCat.budget = nextAlloc.leisure;
+        if (personalCat) personalCat.budget = nextAlloc.galit + nextAlloc.yevgeny;
       }
       closeModal('stripBudgetsModal');
       saveState(`עדכון תקציב חודשי ל-6 הכרטיסיות (${month})`);
@@ -816,15 +847,15 @@
       const totalExpenses = fixed + variableEffective + creditMonthly;
       const balance = income - totalExpenses;
       const actualBalance = income - (fixed + variableActual + creditMonthly);
+      const remainingPlannedVar = Math.max(0, variablePlanned - variableActual);
 
       const paidExpenses =
         items.filter(i => (i.type === 'fixed' || i.type === 'variable') && i.paid).reduce((s, i) => s + Number(i.amount || 0), 0) +
         (month === '2026-12' ? creditMonthly : 0);
-      const unpaidExpenses = Math.max(0, totalExpenses - paidExpenses);
       const futureCCBalance = activeCC.reduce((s, c) => s + Math.max(0, c.total - c.current + 1) * Number(c.monthly || 0), 0);
       return {
-        income, fixed, variableActual, variablePlanned, variableEffective, overrunsTotal,
-        creditMonthly, totalExpenses, balance, actualBalance, paidExpenses, unpaidExpenses, futureCCBalance
+        income, fixed, variableActual, variablePlanned, variableEffective, remainingPlannedVar, overrunsTotal,
+        creditMonthly, totalExpenses, balance, actualBalance, paidExpenses, futureCCBalance
       };
     }
 
@@ -833,7 +864,7 @@
       if (!el) return;
       const month = state.currentMonth || '2026-12';
       const summary = computeMonthSummary(month);
-      const items = getMonthItems(month).filter(i => i.type !== 'income');
+      const items = getMonthItems(month).filter(i => i.type === 'variable');
       const alloc = getMonthStripAllocations(month);
 
       const barClass = (pct) => pct > 100 ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
@@ -853,24 +884,26 @@
         </div>
       `;
 
-      const sumBucket = (predicate, budget) => {
-        const counted = items.filter(predicate).reduce((s, i) => s + itemEffectiveAmount(i), 0);
-        const over = items.filter(predicate).reduce((s, i) => s + itemOverrun(i), 0);
-        const hasBudget = Number(budget) > 0;
-        const remaining = Number(budget || 0) - counted;
-        const pct = hasBudget ? (counted / Number(budget)) * 100 : (counted > 0 ? 100 : 0);
-        const isOver = (hasBudget && remaining < 0) || over > 0;
+      const sumBucket = (predicate, fallbackBudget) => {
+        const matched = items.filter(predicate);
+        const actual = matched.reduce((s, i) => s + Number(i.amount || 0), 0);
+        const plannedSum = matched.reduce((s, i) => s + Number(i.plannedAmount ?? 0), 0);
+        const budget = fallbackBudget > 0 ? fallbackBudget : plannedSum;
+        const over = matched.reduce((s, i) => s + itemOverrun(i), 0);
+        const remaining = budget - actual;
+        const pct = budget > 0 ? (actual / budget) * 100 : (actual > 0 ? 100 : 0);
+        const isOver = over > 0 || (budget > 0 && remaining < 0);
         return {
-          main: over > 0 ? `חריגה: ${fmtILS(over)}` : (hasBudget ? (remaining < 0 ? `חריגה: ${fmtILS(Math.abs(remaining))}` : `נותר: ${fmtILS(remaining)}`) : `נספר: ${fmtILS(counted)}`),
-          sub: hasBudget ? `ניצול ${Math.round(pct)}% (${fmtILS(counted)} / ${fmtILS(budget)})` : 'ללא תקציב מוגדר',
+          main: over > 0 ? `חריגה: ${fmtILS(over)}` : (budget > 0 ? `יתרה: ${fmtILS(remaining)}` : `ניצול: ${fmtILS(actual)}`),
+          sub: `ניצול ${fmtILS(actual)} · תכנון ${fmtILS(budget)}`,
           pct,
           color: barClass(pct),
-          valueClass: isOver ? 'text-rose-700' : 'text-[#0f2342]'
+          valueClass: isOver ? 'text-rose-700' : (actual === 0 ? 'text-slate-800' : 'text-emerald-700')
         };
       };
 
-      const galit = sumBucket(i => i.category === 'הוצאות אישיות וטיפוח' && i.buyer === 'גלית', alloc.galit || 0);
-      const yevgeny = sumBucket(i => i.category === 'הוצאות אישיות וטיפוח' && i.buyer === 'יבגני', alloc.yevgeny || 0);
+      const galit = sumBucket(i => isPersonalWasteItem(i) && i.buyer === 'גלית', alloc.galit || 0);
+      const yevgeny = sumBucket(i => isPersonalWasteItem(i) && i.buyer === 'יבגני', alloc.yevgeny || 0);
       const leisure = sumBucket(i => i.category === 'מסעדות ובילויים', alloc.leisure || 0);
       const food = sumBucket(i => i.category === 'מזון ומשק בית', alloc.food || 0);
       const fuel = sumBucket(i => i.category === 'רכב ותחבורה' && String(i.desc || '').includes('דלק'), alloc.fuel || 0);
@@ -879,18 +912,18 @@
       const balPct = summary.income > 0 ? (summary.totalExpenses / summary.income) * 100 : 100;
       const cards = [
         makeCard({
-          title: summary.balance < 0 ? 'תחזית מינוס (כולל תכנון)' : 'יתרה מתוכננת לחודש',
+          title: summary.balance < 0 ? 'תחזית מינוס (כולל תכנון)' : 'תחזית יתרה (כולל תכנון)',
           main: fmtILS(summary.balance),
-          sub: `${fmtILS(summary.totalExpenses)} / ${fmtILS(summary.income)}`,
+          sub: `ניצול ${fmtILS(summary.variableActual)} · תכנון ${fmtILS(summary.variablePlanned)}`,
           pct: balPct,
           color: summary.balance < 0 ? 'bg-rose-600' : 'bg-emerald-600',
           valueClass: summary.balance < 0 ? 'text-rose-700' : 'text-emerald-700'
         }),
-        makeCard({ title: 'ניצול אישיות גלית', ...galit, editInputId: 'sbGalit' }),
-        makeCard({ title: 'ניצול אישיות יבגני', ...yevgeny, editInputId: 'sbYevgeny' }),
-        makeCard({ title: 'ניצול בילוי זוגי', ...leisure, editInputId: 'sbLeisure' }),
-        makeCard({ title: 'ניצול אוכל וסופרים', ...food, editInputId: 'sbFood' }),
-        makeCard({ title: 'ניצול דלק', ...fuel, editInputId: 'sbFuel' }),
+        makeCard({ title: 'אישיות גלית (בזבוזים)', ...galit, editInputId: 'sbGalit' }),
+        makeCard({ title: 'אישיות יבגני (בזבוזים)', ...yevgeny, editInputId: 'sbYevgeny' }),
+        makeCard({ title: 'בילוי זוגי', ...leisure, editInputId: 'sbLeisure' }),
+        makeCard({ title: 'אוכל וסופרים', ...food, editInputId: 'sbFood' }),
+        makeCard({ title: 'דלק', ...fuel, editInputId: 'sbFuel' }),
         makeCard({ title: 'הוצאות חריגות', ...extra, editInputId: 'sbExtra' })
       ];
       el.innerHTML = cards.join('');
@@ -908,7 +941,7 @@
         const planned = Number(item.plannedAmount ?? item.amount ?? 0);
         const actual = Number(item.amount || 0);
         const over = itemOverrun(item);
-        const diff = planned - actual;
+        const remaining = planned - actual;
         const pct = planned > 0 ? Math.min(100, Math.round((actual / planned) * 100)) : (actual > 0 ? 100 : 0);
         const barColor = over > 0 ? 'bg-rose-600' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
         return `
@@ -924,9 +957,9 @@
               </div>
             </div>
             <div class="flex items-center justify-between text-xs">
-              <span>תכנון: <strong>${fmtILS(planned)}</strong></span>
-              <span>ביצוע: <strong>${fmtILS(actual)}</strong></span>
-              <span class="${over > 0 ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">${over > 0 ? `חריגה ${fmtILS(over)}` : (planned > 0 ? `נותר ${fmtILS(diff)}` : 'ללא תכנון')}</span>
+              <span class="text-indigo-900">תכנון: <strong>${fmtILS(planned)}</strong></span>
+              <span class="${actual === 0 ? 'text-slate-600' : 'text-[#0f2342]'}">ניצול: <strong>${fmtILS(actual)}</strong></span>
+              <span class="${over > 0 ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">${over > 0 ? `חריגה ${fmtILS(over)}` : (planned > 0 ? `יתרה ${fmtILS(remaining)}` : '—')}</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
               <div class="h-full ${barColor}" style="width:${pct}%"></div>
@@ -958,10 +991,10 @@
       const items = getMonthItems();
       const alerts = [];
       if (summary.balance < 0) {
-        alerts.push(`⚠️ לפי התכנון של ${state.currentMonth} צפוי מינוס של ${fmtILS(summary.balance)} (הוצאות נספרות ${fmtILS(summary.totalExpenses)} מול הכנסות ${fmtILS(summary.income)}).`);
+        alerts.push(`⚠️ תחזית ${state.currentMonth}: מינוס של ${fmtILS(summary.balance)} (כולל תכנון ${fmtILS(summary.variablePlanned)} מול הכנסות ${fmtILS(summary.income)}).`);
       }
       items.filter(i => i.type === 'variable' && itemOverrun(i) > 0).forEach(i => {
-        alerts.push(`🚨 חריגה ב-"${i.desc}": ביצוע ${fmtILS(i.amount)} מול תכנון ${fmtILS(i.plannedAmount)} (חריגה ${fmtILS(itemOverrun(i))}).`);
+        alerts.push(`🚨 חריגה ב-"${i.desc}": ניצול ${fmtILS(i.amount)} מול תכנון ${fmtILS(i.plannedAmount)} (חריגה ${fmtILS(itemOverrun(i))}).`);
       });
       document.getElementById('alertsContainer').innerHTML = alerts.slice(0, 5).map(a =>
         `<div class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200">${a}</div>`
@@ -972,13 +1005,13 @@
       const s = computeMonthSummary();
       const kpis = [
         { label: 'הכנסות חודשיות', val: fmtILS(s.income), color: 'text-emerald-700', border: 'border-emerald-500' },
-        { label: 'הוצאות קבועות', val: fmtILS(s.fixed), color: 'text-[#0f2342]', border: 'border-blue-600' },
-        { label: 'משתנות (תכנון / ביצוע)', val: `${fmtILS(s.variablePlanned)} / ${fmtILS(s.variableActual)}`, color: 'text-amber-700', border: 'border-amber-500' },
-        { label: 'תשלומי אשראי (חודשי)', val: fmtILS(s.creditMonthly), color: 'text-rose-700', border: 'border-rose-600' },
-        { label: 'יתרה מתוכננת (נספרת)', val: fmtILS(s.balance), color: s.balance < 0 ? 'text-rose-700' : 'text-emerald-700', border: s.balance < 0 ? 'border-rose-600' : 'border-emerald-600' },
-        { label: 'יתרה לפי ביצוע בפועל', val: fmtILS(s.actualBalance), color: s.actualBalance < 0 ? 'text-rose-700' : 'text-emerald-800', border: 'border-emerald-400' },
+        { label: 'הוצאות קבועות (כולל טיפוח)', val: fmtILS(s.fixed), color: 'text-[#0f2342]', border: 'border-blue-600' },
+        { label: 'משתנות: ניצול / תכנון', val: `${fmtILS(s.variableActual)} / ${fmtILS(s.variablePlanned)}`, color: 'text-amber-700', border: 'border-amber-500' },
+        { label: 'יתרה מתוכננת במשתנות', val: fmtILS(s.remainingPlannedVar), color: 'text-indigo-800', border: 'border-indigo-500' },
+        { label: 'תחזית חודש (כולל תכנון)', val: fmtILS(s.balance), color: s.balance < 0 ? 'text-rose-700' : 'text-emerald-700', border: s.balance < 0 ? 'border-rose-600' : 'border-emerald-600' },
+        { label: 'יתרה לפי ניצול בפועל', val: fmtILS(s.actualBalance), color: s.actualBalance < 0 ? 'text-rose-700' : 'text-emerald-800', border: 'border-emerald-400' },
         { label: 'חריגות מתכנון', val: fmtILS(s.overrunsTotal), color: s.overrunsTotal > 0 ? 'text-rose-700' : 'text-slate-700', border: 'border-rose-400' },
-        { label: 'שולם בפועל', val: fmtILS(s.paidExpenses), color: 'text-emerald-800', border: 'border-slate-400' },
+        { label: 'תשלומי אשראי (חודשי)', val: fmtILS(s.creditMonthly), color: 'text-rose-700', border: 'border-rose-600' },
         { label: 'יתרת התחייבויות עתידיות', val: fmtILS(s.futureCCBalance), color: 'text-purple-800', border: 'border-purple-500' }
       ];
       document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
@@ -1028,7 +1061,7 @@
       if (charts.cat) charts.cat.destroy();
       charts.cat = new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
-        data: { labels, datasets: [{ data: values, backgroundColor: ['#e11d48','#7c3aed','#0284c7','#475569','#16a34a','#0d9488','#db2777','#4f46e5','#d97706','#9333ea','#ca8a04','#dc2626','#334155','#059669','#b91c1c'] }] },
+        data: { labels, datasets: [{ data: values, backgroundColor: ['#e11d48','#7c3aed','#0284c7','#475569','#16a34a','#0d9488','#be185d','#db2777','#4f46e5','#d97706','#9333ea','#ca8a04','#dc2626','#334155','#059669','#b91c1c'] }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
       });
 
@@ -1036,10 +1069,10 @@
       charts.comp = new Chart(document.getElementById('comparisonChart'), {
         type: 'bar',
         data: {
-          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (נספר)`],
+          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (תחזית)`],
           datasets: [
             { label: 'הכנסות', data: [29800, 30460, summary.income], backgroundColor: '#10b981', borderRadius: 8 },
-            { label: 'הוצאות (כולל תכנון פעיל)', data: [37200, 39100, summary.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
+            { label: 'הוצאות (כולל תכנון)', data: [37200, 39100, summary.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false }
@@ -1066,7 +1099,7 @@
 
       document.getElementById('txIncomeTotal').textContent = fmtILS(incomes.reduce((s, i) => s + Number(i.amount || 0), 0));
       document.getElementById('txFixedTotal').textContent = fmtILS(fixeds.reduce((s, i) => s + Number(i.amount || 0), 0));
-      document.getElementById('txVariableTotal').textContent = fmtILS(variables.reduce((s, i) => s + itemEffectiveAmount(i), 0));
+      document.getElementById('txVariableTotal').textContent = fmtILS(variables.reduce((s, i) => s + Number(i.amount || 0), 0));
 
       const statusBtn = (i) => `<button onclick="togglePaid('${i.id}')" class="text-xs px-2.5 py-1 rounded-full font-bold ${i.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${i.paid ? 'שולם' : 'טרם שולם'}</button>`;
       const actionsCell = (i, isVar) => `
@@ -1087,17 +1120,19 @@
 
       document.getElementById('txVariableBody').innerHTML = variables.length ? variables.map(i => {
         const planned = Number(i.plannedAmount ?? i.amount ?? 0);
+        const actual = Number(i.amount || 0);
         const over = itemOverrun(i);
+        const rem = planned - actual;
         return `
           <tr class="${over > 0 || i.highlight ? 'bg-rose-50/70' : ''}">
             <td class="p-3">${statusBtn(i)}</td>
             <td class="p-3 font-medium">${i.category}</td>
             <td class="p-3 ${i.highlight ? 'text-rose-700 font-bold' : ''}">${i.desc}</td>
-            <td class="p-3 text-slate-600">${fmtILS(planned)}</td>
+            <td class="p-3 text-indigo-900 font-semibold">${fmtILS(planned)}</td>
             <td class="p-3">${i.buyer}</td>
             <td class="p-3 text-slate-500">${i.method}</td>
-            <td class="p-3 font-extrabold text-slate-900">${fmtILS(i.amount)}</td>
-            <td class="p-3 font-extrabold ${over > 0 ? 'text-rose-700' : 'text-emerald-700'}">${over > 0 ? `+${fmtILS(over)}` : '—'}</td>
+            <td class="p-3 font-extrabold text-slate-900">${fmtILS(actual)}</td>
+            <td class="p-3 font-extrabold ${over > 0 ? 'text-rose-700' : 'text-emerald-700'}">${over > 0 ? `חריגה +${fmtILS(over)}` : `יתרה ${fmtILS(rem)}`}</td>
             ${actionsCell(i, true)}
           </tr>
         `;
@@ -1144,8 +1179,8 @@
             </div>
             <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
               <span>תכנון: <strong>${fmtILS(planned)}</strong></span>
-              <span class="${over > 0 ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">ביצוע: ${fmtILS(actual)}</span>
-              <span>${over > 0 ? `חריגה ${fmtILS(over)}` : `נספר: ${fmtILS(itemEffectiveAmount(i))}`}</span>
+              <span class="${over > 0 ? 'text-rose-700 font-extrabold' : 'text-emerald-700 font-bold'}">ניצול: ${fmtILS(actual)}</span>
+              <span>${over > 0 ? `חריגה ${fmtILS(over)}` : `יתרה ${fmtILS(planned - actual)}`}</span>
             </div>
           </div>
         `;
@@ -1184,8 +1219,8 @@
         }
       });
       state.currentMonth = dstMonth;
-      saveState(`${label}: ${added} נושאי משתנות מ-${srcMonth} ל-${dstMonth} (ביצוע 0 ₪)`);
-      showToast(`הועתקו ${added} נושאי משתנות ל-${dstMonth} (ביצוע 0 ₪)`);
+      saveState(`${label}: ${added} נושאי משתנות מ-${srcMonth} ל-${dstMonth} (ניצול 0 ₪)`);
+      showToast(`הועתקו ${added} נושאי משתנות ל-${dstMonth} (ניצול 0 ₪)`);
     }
 
     function copyFixedFromPrevMonth() { copyFixedFromSourceToTarget(shiftMonthKey(state.currentMonth, -1), state.currentMonth, 'העתקה מחודש קודם'); }
@@ -1226,18 +1261,18 @@
     function renderCategories() {
       const items = getMonthItems();
       const summary = computeMonthSummary();
-      const groups = ['דיור וחינוך', 'מחיה ותחבורה', 'בריאות וטיפוח', 'פנאי וחו״ל', 'פיננסים והכנסות'];
+      const groups = ['דיור וחינוך', 'מחיה ותחבורה', 'בריאות וטיפוח', 'הוצאות אישיות (בזבוזים)', 'פנאי וחו״ל', 'פיננסים והכנסות'];
       document.getElementById('categoriesGrid').className = 'space-y-5';
       document.getElementById('categoriesGrid').innerHTML = groups.map(grp => {
         const cats = state.categories.filter(c => (c.group || 'פיננסים והכנסות') === grp);
         if (!cats.length) return '';
         const cards = cats.map(cat => {
-          const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + itemEffectiveAmount(i), 0) + (cat.id === 'credit' ? summary.creditMonthly : 0);
+          const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((s, i) => s + Number(i.amount || 0), 0) + (cat.id === 'credit' ? summary.creditMonthly : 0);
           const pct = cat.budget ? Math.min(100, Math.round((spent / cat.budget) * 100)) : 0;
           return `
             <div class="glass-card rounded-2xl p-4 space-y-2">
               <div class="flex items-center justify-between"><div class="flex items-center gap-2 font-bold text-[#0f2342]"><span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:${cat.color}">${cat.icon}</span><span>${cat.name}</span></div><button onclick="editCategoryBudget('${cat.id}')" class="text-xs text-indigo-600 font-bold hover:underline">תקציב</button></div>
-              <div class="flex justify-between text-xs text-slate-600"><span>נספר: <strong>${fmtILS(spent)}</strong></span><span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span></div>
+              <div class="flex justify-between text-xs text-slate-600"><span>ניצול: <strong>${fmtILS(spent)}</strong></span><span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span></div>
               <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full" style="width:${pct}%; background:${pct >= 100 ? '#dc2626' : pct >= 80 ? '#f59e0b' : cat.color}"></div></div>
             </div>
           `;
@@ -1335,25 +1370,25 @@
       const item = getMonthItems().find(i => i.id === id);
       if (!item) return;
       const currentPlanned = Number(item.plannedAmount ?? item.amount ?? 0);
-      const val = prompt(`סכום מתוכנן (הקצאה) עבור "${item.desc}" לחודש ${state.currentMonth} (₪):`, currentPlanned);
+      const val = prompt(`תכנון חודשי עבור "${item.desc}" (${state.currentMonth}, ₪) — ייספר בתחזית ויעודכן גם בהוצאות משתנות:`, currentPlanned);
       if (val === null) return;
       item.plannedAmount = Math.max(0, Number(val) || 0);
-      saveState(`עדכון תכנון "${item.desc}" ל-${fmtILS(item.plannedAmount)} (נספר במאזן)`);
-      showToast('התכנון עודכן ונספר במאזן');
+      saveState(`עדכון תכנון "${item.desc}" ל-${fmtILS(item.plannedAmount)} (מסונכרן להוצאות משתנות)`);
+      showToast('התכנון עודכן בתחזית ובהוצאות משתנות');
     }
 
     function addPurchaseToItem(id) {
       const item = getMonthItems().find(i => i.id === id);
       if (!item) return;
-      const val = prompt(`כמה הוצאת בפועל בקנייה עבור "${item.desc}" (₪)? (יתווסף לביצוע הנוכחי: ${fmtILS(item.amount || 0)})`, '');
+      const val = prompt(`כמה שולם בפועל בקנייה עבור "${item.desc}" (₪)? (ניצול נוכחי: ${fmtILS(item.amount || 0)})`, '');
       if (val === null) return;
       const added = Number(val) || 0;
       if (added <= 0) return showToast('הזן סכום גדול מ-0');
       item.amount = Number(item.amount || 0) + added;
       item.paid = true;
       const over = itemOverrun(item);
-      saveState(`הוספת קנייה ${fmtILS(added)} ל-"${item.desc}" (ביצוע: ${fmtILS(item.amount)}${over > 0 ? `, חריגה: ${fmtILS(over)}` : ''})`);
-      showToast(over > 0 ? `נוסף + חריגה ${fmtILS(over)}` : `נוספו ${fmtILS(added)} לביצוע`);
+      saveState(`הוספת קנייה ${fmtILS(added)} ל-"${item.desc}" (ניצול: ${fmtILS(item.amount)}${over > 0 ? `, חריגה: ${fmtILS(over)}` : ''})`);
+      showToast(over > 0 ? `עודכן בהוצאות משתנות — חריגה ${fmtILS(over)}` : `עודכן בהוצאות משתנות (${fmtILS(item.amount)})`);
     }
 
     function saveExpenseForm(e) {
@@ -1417,15 +1452,12 @@
 
       const items = getMonthItems();
       const vars = items.filter(i => i.type === 'variable');
-      const matched = vars.find(i => {
-        const tokens = String(i.desc || '').toLowerCase().split(/\s+/).filter(t => t.length >= 2);
-        return tokens.some(t => raw.toLowerCase().includes(t));
-      }) || (
+      const matched =
+        /בזבוז|אישי/.test(raw) ? vars.find(i => isPersonalWasteItem(i) && i.buyer === buyer) :
         /סופר|אוכל|ירקות|מכולת/.test(raw) ? vars.find(i => i.category === 'מזון ומשק בית') :
         /דלק|פנגו|רכב|חניה/.test(raw) ? vars.find(i => i.desc.includes('דלק')) :
         /קפה|ארומה|מסעדה|בילוי/.test(raw) ? vars.find(i => i.category === 'מסעדות ובילויים') :
-        null
-      );
+        vars.find(i => String(i.desc || '').toLowerCase().split(/\s+/).filter(t => t.length >= 2).some(t => raw.toLowerCase().includes(t)));
 
       if (matched) {
         matched.amount = Number(matched.amount || 0) + amount;
@@ -1433,7 +1465,7 @@
         matched.paid = true;
         const over = itemOverrun(matched);
         document.getElementById('quickTextInput').value = '';
-        saveState(`הזנה מהירה: +${fmtILS(amount)} ל-"${matched.desc}" (ביצוע ${fmtILS(matched.amount)}${over > 0 ? `, חריגה ${fmtILS(over)}` : ''})`);
+        saveState(`הזנה מהירה: +${fmtILS(amount)} ל-"${matched.desc}" (ניצול ${fmtILS(matched.amount)}${over > 0 ? `, חריגה ${fmtILS(over)}` : ''})`);
         showToast(over > 0 ? `עודכן "${matched.desc}" — חריגה ${fmtILS(over)}` : `עודכן "${matched.desc}" ל-${fmtILS(matched.amount)}`);
         return;
       }
@@ -1526,9 +1558,9 @@
 
     function setLocalProfile(name) { state.profile = name; saveState(`החלפת משתמש פעיל ל-${name}`); closeModal('authModal'); showToast(`מחובר כ-${name}`); }
     function previewReceipt(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const img = document.getElementById('receiptPreview'); img.src = reader.result; img.classList.remove('hidden'); }; reader.readAsDataURL(file); }
-    function exportCSV() { const items = getMonthItems(); const lines = ['סוג,קטגוריה,תיאור,תכנון,ביצוע,חריגה,מבצע,אמצעי,שולם']; items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.plannedAmount ?? i.amount, i.amount, itemOverrun(i), i.buyer, i.method, i.paid ? 'כן' : 'לא'].join(','))); const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Litvin_Finance_${state.currentMonth}.csv`; a.click(); URL.revokeObjectURL(url); }
+    function exportCSV() { const items = getMonthItems(); const lines = ['סוג,קטגוריה,תיאור,תכנון,ניצול,יתרה/חריגה,מבצע,אמצעי,שולם']; items.forEach(i => lines.push([i.type, i.category, `"${i.desc}"`, i.plannedAmount ?? i.amount, i.amount, (Number(i.plannedAmount ?? i.amount ?? 0) - Number(i.amount || 0)), i.buyer, i.method, i.paid ? 'כן' : 'לא'].join(','))); const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Litvin_Finance_${state.currentMonth}.csv`; a.click(); URL.revokeObjectURL(url); }
     function exportBackupJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Litvin_Finance_Backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); }
-    function importBackupJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (parsed && parsed.months) { state = parsed; if (!state.budgetAllocations) state.budgetAllocations = {}; saveState('שחזור גיבוי JSON'); showToast('הגיבוי שוחזר בהצלחה'); } } catch { showToast('קובץ גיבוי לא תקין'); } }; reader.readAsText(file); }
+    function importBackupJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (parsed && parsed.months) { state = normalizeCategoriesAndItems(parsed); if (!state.budgetAllocations) state.budgetAllocations = {}; saveState('שחזור גיבוי JSON'); showToast('הגיבוי שוחזר בהצלחה'); } } catch { showToast('קובץ גיבוי לא תקין'); } }; reader.readAsText(file); }
     function installPwaHint() { showToast('בנייד: לחץ על שיתוף / תפריט הדפדפן ← "הוסף למסך הבית"'); }
     function initDynamicPwa() { try { const manifest = { name: 'Litvin Finance', short_name: 'Litvin Finance', lang: 'he', dir: 'rtl', start_url: '.', display: 'standalone', background_color: '#f6f8fb', theme_color: '#0f2342' }; const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' }); const link = document.getElementById('pwaManifestLink'); if (link) link.href = URL.createObjectURL(blob); } catch (e) { console.warn(e); } }
 
@@ -1564,7 +1596,7 @@
       const ref = doc(cloud.db, 'litvin_finance', 'family_budget');
       cloud.unsub = onSnapshot(ref, (snap) => {
         if (cloud.saving) return;
-        if (snap.exists()) { const remote = snap.data(); if (remote && remote.months) { state = { ...state, ...remote }; if (!state.budgetAllocations) state.budgetAllocations = {}; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); } }
+        if (snap.exists()) { const remote = snap.data(); if (remote && remote.months) { state = normalizeCategoriesAndItems({ ...state, ...remote }); if (!state.budgetAllocations) state.budgetAllocations = {}; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); } }
         else { setDoc(ref, { ...state, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {}); }
       }, () => showToast('שגיאה בסנכרון Firestore'));
     }
