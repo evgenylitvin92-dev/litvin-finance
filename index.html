@@ -1559,3 +1559,55 @@ service cloud.firestore {
     }
     async function saveAndConnectFirebase() {
       const cfg = {
+        apiKey: document.getElementById('fbApiKey').value.trim(),
+        authDomain: document.getElementById('fbAuthDomain').value.trim(),
+        projectId: document.getElementById('fbProjectId').value.trim(),
+        appId: document.getElementById('fbAppId').value.trim(),
+        allowedEmails: document.getElementById('fbAllowedEmails').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return showToast('מלא apiKey, projectId ו-appId');
+      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+      closeModal('firebaseModal');
+      showToast('הגדרות Firebase נשמרו — טוען חיבור...');
+      await initFirebaseIfConfigured();
+    }
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+      cloud.enabled = false;
+      cloud.user = null;
+      updateSyncBadge('מצב מקומי / דמו', 'local');
+      showToast('החיבור לענן נותק');
+    }
+    async function signInWithGoogleCloud() {
+      if (!cloud.enabled || !cloud.auth) return showToast('הגדר תחילה Firebase בהגדרות');
+      try {
+        const provider = new cloud._authMod.GoogleAuthProvider();
+        await cloud._authMod.signInWithPopup(cloud.auth, provider);
+        closeModal('authModal');
+        showToast('התחברת בהצלחה עם Google');
+      } catch { showToast('ההתחברות בוטלה או נכשלה'); }
+    }
+    async function signOutCloud() {
+      if (cloud.enabled && cloud.auth) await cloud._authMod.signOut(cloud.auth);
+      cloud.user = null;
+      updateSyncBadge('מצב מקומי / דמו', 'local');
+      showToast('התנתקת מהענן');
+    }
+
+    Object.assign(window, {
+      openModal, closeModal, switchTab, changeMonth, openQuickExpenseModal, editItem,
+      saveExpenseForm, deleteItem, togglePaid, parseQuickText, rolloverToNextMonth,
+      copyVariableToNextMonth, openInstallmentModal, editInstallment, saveInstallmentForm,
+      toggleInstallmentPaid, deleteInstallment, advanceInstallmentsMonth, addNewCategoryPrompt,
+      editCategoryBudget, setLocalProfile, previewReceipt, exportCSV, exportBackupJSON,
+      importBackupJSON, installPwaHint, saveAndConnectFirebase, clearFirebaseConfig,
+      signInWithGoogleCloud, signOutCloud, openStripBudgetsModal, saveStripBudgetsForm
+    });
+
+    initDynamicPwa();
+    renderAll();
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
