@@ -345,7 +345,7 @@
               שחזר גיבוי JSON
               <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
             </label>
-            <button type="button" onclick="openModal('firebaseModal')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">הגדרות Firebase וכללי אבטחה</button>
+            <button type="button" onclick="openFirebaseModalPrefilled()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">הגדרות Firebase וכללי אבטחה</button>
           </div>
           <div>
             <h3 class="font-bold text-sm text-[#0f2342] mb-2">יומן שינויים ופעולות</h3>
@@ -544,6 +544,9 @@
           <button type="button" onclick="signInWithGoogleCloud()" class="flex-1 py-2.5 rounded-xl bg-[#0f2342] text-white font-bold">התחברות עם Google</button>
           <button type="button" onclick="signOutCloud()" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold">יציאה</button>
         </div>
+        <button type="button" onclick="closeModal('authModal'); openFirebaseModalPrefilled();" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold border border-indigo-200">
+          ⚙️ הגדרות Firebase
+        </button>
       </div>
     </div>
   </div>
@@ -574,6 +577,7 @@
   <script>
     const STORAGE_KEY = 'litvin_finance_v2';
     const FB_CONFIG_KEY = 'litvin_finance_fb_config_v1';
+    const DEFAULT_FIREBASE_CONFIG = null; // אופציונלי: הכנס { apiKey, authDomain, projectId, appId, allowedEmails } לסנכרון אוטומטי לכל המכשירים
 
     const DEFAULT_CATEGORIES = [
       { id: 'housing', name: 'דיור ומשכנתא', color: '#e11d48', icon: '🏠', budget: 11068 },
@@ -1627,7 +1631,24 @@
       } catch (e) { console.warn(e); }
     }
 
-    function loadFirebaseConfig() { try { return JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || 'null'); } catch { return null; } }
+    function loadFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return DEFAULT_FIREBASE_CONFIG && typeof DEFAULT_FIREBASE_CONFIG === 'object' ? DEFAULT_FIREBASE_CONFIG : null;
+    }
+
+    function openFirebaseModalPrefilled() {
+      const cfg = loadFirebaseConfig() || {};
+      document.getElementById('fbApiKey').value = cfg.apiKey || '';
+      document.getElementById('fbAuthDomain').value = cfg.authDomain || '';
+      document.getElementById('fbProjectId').value = cfg.projectId || '';
+      document.getElementById('fbAppId').value = cfg.appId || '';
+      document.getElementById('fbAllowedEmails').value = Array.isArray(cfg.allowedEmails) ? cfg.allowedEmails.join(', ') : '';
+      openModal('firebaseModal');
+    }
+
     function updateSyncBadge(text, mode = 'local') {
       const badge = document.getElementById('syncBadge');
       const box = document.getElementById('authStatusBox');
