@@ -585,90 +585,144 @@
       allowedEmails: ['evgenylitvin92@gmail.com', 'galit.litvin@gmail.com']
     };
 
-    const DEFAULT_CATEGORIES = [
-      { id: 'housing', name: 'דיור ומשכנתא', color: '#e11d48', icon: '🏠', budget: 11068 },
-      { id: 'kids', name: 'ילדים וחינוך', color: '#7c3aed', icon: '🎒', budget: 3199 },
-      { id: 'food', name: 'מזון ומשק בית', color: '#16a34a', icon: '🛒', budget: 3760 },
-      { id: 'transport', name: 'רכב ותחבורה', color: '#475569', icon: '🚗', budget: 3094 },
-      { id: 'subscriptions', name: 'מנויים ותקשורת', color: '#4f46e5', icon: '📡', budget: 402 },
-      { id: 'pets', name: 'חיות מחמד', color: '#ca8a04', icon: '🐾', budget: 150 },
-      { id: 'health', name: 'בריאות', color: '#0d9488', icon: '🩺', budget: 906 },
-      { id: 'personal', name: 'הוצאות אישיות וטיפוח', color: '#db2777', icon: '✨', budget: 2009 },
-      { id: 'leisure', name: 'מסעדות ובילויים', color: '#d97706', icon: '☕', budget: 1290 },
-      { id: 'fashion', name: 'ביגוד והנעלה', color: '#9333ea', icon: '🧥', budget: 593 },
-      { id: 'travel', name: 'חופשות ונסיעות', color: '#dc2626', icon: '✈️', budget: 6100 },
-      { id: 'insurance', name: 'ביטוחים', color: '#0284c7', icon: '🛡️', budget: 1415 },
-      { id: 'loan', name: 'הלוואות והתחייבויות', color: '#334155', icon: '🏦', budget: 1666 },
-      { id: 'savings', name: 'חסכונות והשקעות', color: '#059669', icon: '🐷', budget: 1000 },
-      { id: 'credit', name: 'תשלומים באשראי', color: '#b91c1c', icon: '💳', budget: 7467 },
-      { id: 'income', name: 'הכנסות', color: '#15803d', icon: '💰', budget: 30460 }
-    ];
-
-    const SEED_MONTHS = {
-      '2026-12': {
-        items: [
-          { id: 'inc-1', type: 'income', category: 'הכנסות', desc: 'שכר יבגני', amount: 20000, plannedAmount: 20000, buyer: 'יבגני', method: 'העברה בנקאית', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'inc-2', type: 'income', category: 'הכנסות', desc: 'שכר גלית', amount: 10200, plannedAmount: 10200, buyer: 'גלית', method: 'העברה בנקאית', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'inc-3', type: 'income', category: 'הכנסות', desc: 'קצבת ילדים', amount: 260, plannedAmount: 260, buyer: 'משותף', method: 'העברה בנקאית', paid: true, active: true, highlight: false, extraordinary: false },
-
-          { id: 'fix-1', type: 'fixed', category: 'מנויים ותקשורת', desc: 'טלפון נייד', amount: 40, plannedAmount: 40, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-2', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תשתית אנטרנט', amount: 113, plannedAmount: 113, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-5', type: 'fixed', category: 'דיור ומשכנתא', desc: 'מים וביוב', amount: 288, plannedAmount: 288, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-6', type: 'fixed', category: 'דיור ומשכנתא', desc: 'משכנתא', amount: 6000, plannedAmount: 6000, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: true, extraordinary: false },
-          { id: 'fix-7', type: 'fixed', category: 'דיור ומשכנתא', desc: 'ועד בית/ מיסי ישוב', amount: 280, plannedAmount: 280, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-8', type: 'fixed', category: 'דיור ומשכנתא', desc: 'שכר דירה', amount: 4500, plannedAmount: 4500, buyer: 'משותף', method: 'העברה בנקאית', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-9', type: 'fixed', category: 'ילדים וחינוך', desc: 'גן יולי (חייבים 800 שח)', amount: 1929, plannedAmount: 1929, buyer: 'משותף', method: 'העברה בנקאית', paid: false, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-10', type: 'fixed', category: 'ילדים וחינוך', desc: 'חוג אליאנה', amount: 370, plannedAmount: 370, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-11', type: 'fixed', category: 'ילדים וחינוך', desc: 'צהרון אליאנה', amount: 900, plannedAmount: 900, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-12', type: 'fixed', category: 'ביטוחים', desc: 'קופ"ח ביטוח משלים', amount: 899, plannedAmount: 899, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-13', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח רפואי פרטי', amount: 340, plannedAmount: 340, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-14', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח שיניים', amount: 115, plannedAmount: 115, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-15', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח דירה', amount: 61, plannedAmount: 61, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-16', type: 'fixed', category: 'רכב ותחבורה', desc: 'טיפול ורישוי רכב', amount: 1564, plannedAmount: 1564, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, plannedAmount: 355, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, plannedAmount: 46, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 107, plannedAmount: 107, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-20', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'תספורת יבגני', amount: 140, plannedAmount: 140, buyer: 'יבגני', method: 'מזומן', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-21', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'קרם יבגני', amount: 200, plannedAmount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-22', type: 'fixed', category: 'הוצאות אישיות וטיפוח', desc: 'ציפורניים', amount: 380, plannedAmount: 380, buyer: 'גלית', method: 'מזומן', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-23', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GEMINI', amount: 74, plannedAmount: 74, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, plannedAmount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, plannedAmount: 31, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-26', type: 'fixed', category: 'מנויים ותקשורת', desc: 'NETFLIX', amount: 34, plannedAmount: 34, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-27', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תמי4', amount: 42, plannedAmount: 42, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-28', type: 'fixed', category: 'הלוואות והתחייבויות', desc: 'הלוואה', amount: 1666, plannedAmount: 1666, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-          { id: 'fix-29', type: 'fixed', category: 'חסכונות והשקעות', desc: 'חסכון ילדים', amount: 1000, plannedAmount: 1000, buyer: 'משותף', method: 'הוראת קבע', paid: true, active: true, highlight: false, extraordinary: false },
-
-          { id: 'var-1', type: 'variable', category: 'בריאות', desc: 'סופר פארם', amount: 666, plannedAmount: 666, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-2', type: 'variable', category: 'בריאות', desc: 'יבגני ויטמינים', amount: 240, plannedAmount: 240, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 3760, plannedAmount: 3760, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-4', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'יבגני הוצאות אישיות', amount: 170, plannedAmount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-5', type: 'variable', category: 'הוצאות אישיות וטיפוח', desc: 'גלית הוצאות אישיות', amount: 939, plannedAmount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: true, extraordinary: false },
-          { id: 'var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 250, plannedAmount: 250, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 890, plannedAmount: 890, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: false, extraordinary: false },
-          { id: 'var-8', type: 'variable', category: 'מסעדות ובילויים', desc: 'טיול קורס', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'מזומן', paid: false, highlight: false, extraordinary: false },
-          { id: 'var-9', type: 'variable', category: 'רכב ותחבורה', desc: 'רכב דלק', amount: 1022, plannedAmount: 1022, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-10', type: 'variable', category: 'ביגוד והנעלה', desc: 'מעיל גלית', amount: 593, plannedAmount: 593, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-11', type: 'variable', category: 'חיות מחמד', desc: 'חתול', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, highlight: false, extraordinary: false },
-          { id: 'var-12', type: 'variable', category: 'חופשות ונסיעות', desc: 'חול', amount: 6100, plannedAmount: 6100, buyer: 'משותף', method: 'כרטיס אשראי', paid: false, highlight: true, extraordinary: false }
-        ]
-      }
+    const BACKUP_SEED = {
+      currentMonth: '2026-12',
+      profile: 'יבגני',
+      categories: [
+        { id: 'housing', name: 'דיור ומשכנתא', group: 'דיור וחינוך', color: '#e11d48', icon: '🏠', budget: 11068 },
+        { id: 'kids', name: 'ילדים וחינוך', group: 'דיור וחינוך', color: '#7c3aed', icon: '🎒', budget: 3199 },
+        { id: 'insurance', name: 'ביטוחים', group: 'מחיה ותחבורה', color: '#0284c7', icon: '🛡️', budget: 1415 },
+        { id: 'transport', name: 'רכב ותחבורה', group: 'מחיה ותחבורה', color: '#475569', icon: '🚗', budget: 3094 },
+        { id: 'food', name: 'מזון ומשק בית', group: 'מחיה ותחבורה', color: '#16a34a', icon: '🛒', budget: 3760 },
+        { id: 'health', name: 'בריאות', group: 'בריאות וטיפוח', color: '#0d9488', icon: '🩺', budget: 906 },
+        { id: 'grooming', name: 'טיפוח', group: 'בריאות וטיפוח', color: '#be185d', icon: '💅', budget: 720 },
+        { id: 'personal', name: 'הוצאות אישיות (בזבוזים)', group: 'הוצאות אישיות (בזבוזים)', color: '#db2777', icon: '🛍️', budget: 1109 },
+        { id: 'subscriptions', name: 'מנויים ותקשורת', group: 'פנאי וחו״ל', color: '#4f46e5', icon: '📡', budget: 402 },
+        { id: 'leisure', name: 'מסעדות ובילויים', group: 'פנאי וחו״ל', color: '#d97706', icon: '☕', budget: 1290 },
+        { id: 'fashion', name: 'ביגוד והנעלה', group: 'בריאות וטיפוח', color: '#9333ea', icon: '🧥', budget: 593 },
+        { id: 'pets', name: 'חיות מחמד', group: 'מחיה ותחבורה', color: '#ca8a04', icon: '🐾', budget: 150 },
+        { id: 'travel', name: 'חופשות ונסיעות', group: 'פנאי וחו״ל', color: '#dc2626', icon: '✈️', budget: 6100 },
+        { id: 'loan', name: 'הלוואות והתחייבויות', group: 'פיננסים והכנסות', color: '#334155', icon: '🏦', budget: 1666 },
+        { id: 'savings', name: 'חסכונות והשקעות', group: 'פיננסים והכנסות', color: '#059669', icon: '🐷', budget: 1000 },
+        { id: 'credit', name: 'תשלומים באשראי', group: 'פיננסים והכנסות', color: '#b91c1c', icon: '💳', budget: 7467 },
+        { id: 'income', name: 'הכנסות', group: 'פיננסים והכנסות', color: '#15803d', icon: '💰', budget: 30460 }
+      ],
+      months: {
+        '2026-12': {
+          items: [
+            { id: 'inc-1', type: 'income', category: 'הכנסות', desc: 'שכר יבגני', amount: 20000, plannedAmount: 20000, buyer: 'יבגני', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'inc-2', type: 'income', category: 'הכנסות', desc: 'שכר גלית', amount: 10200, plannedAmount: 10200, buyer: 'גלית', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'inc-3', type: 'income', category: 'הכנסות', desc: 'קצבת ילדים', amount: 260, plannedAmount: 260, buyer: 'משותף', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-1', type: 'fixed', category: 'מנויים ותקשורת', desc: 'טלפון נייד', amount: 40, plannedAmount: 40, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-2', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תשתית אנטרנט', amount: 113, plannedAmount: 113, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-5', type: 'fixed', category: 'דיור ומשכנתא', desc: 'מים וביוב', amount: 288, plannedAmount: 288, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-6', type: 'fixed', category: 'דיור ומשכנתא', desc: 'משכנתא', amount: 6000, plannedAmount: 6000, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: true, extraordinary: false },
+            { id: 'fix-7', type: 'fixed', category: 'דיור ומשכנתא', desc: 'ועד בית/ מיסי ישוב', amount: 280, plannedAmount: 280, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-8', type: 'fixed', category: 'דיור ומשכנתא', desc: 'שכר דירה', amount: 4500, plannedAmount: 4500, buyer: 'משותף', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-9', type: 'fixed', category: 'ילדים וחינוך', desc: 'גן יולי (חייבים 800 שח)', amount: 1929, plannedAmount: 1929, buyer: 'משותף', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-10', type: 'fixed', category: 'ילדים וחינוך', desc: 'חוג אליאנה', amount: 370, plannedAmount: 370, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-11', type: 'fixed', category: 'ילדים וחינוך', desc: 'צהרון אליאנה', amount: 900, plannedAmount: 900, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-12', type: 'fixed', category: 'ביטוחים', desc: 'קופ"ח ביטוח משלים', amount: 899, plannedAmount: 899, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-13', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח רפואי פרטי', amount: 340, plannedAmount: 340, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-14', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח שיניים', amount: 115, plannedAmount: 115, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-15', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח דירה', amount: 61, plannedAmount: 61, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-16', type: 'fixed', category: 'רכב ותחבורה', desc: 'טיפול ורישוי רכב', amount: 1564, plannedAmount: 1564, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'yearly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, plannedAmount: 355, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, plannedAmount: 46, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 107, plannedAmount: 107, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-20', type: 'fixed', category: 'טיפוח', desc: 'תספורת יבגני', amount: 140, plannedAmount: 140, buyer: 'יבגני', method: 'מזומן', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-21', type: 'fixed', category: 'טיפוח', desc: 'קרם יבגני', amount: 200, plannedAmount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-22', type: 'fixed', category: 'טיפוח', desc: 'ציפורניים', amount: 380, plannedAmount: 380, buyer: 'גלית', method: 'מזומן', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-23', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GEMINI', amount: 74, plannedAmount: 74, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, plannedAmount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, plannedAmount: 31, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-26', type: 'fixed', category: 'מנויים ותקשורת', desc: 'NETFLIX', amount: 34, plannedAmount: 34, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-27', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תמי4', amount: 42, plannedAmount: 42, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-28', type: 'fixed', category: 'הלוואות והתחייבויות', desc: 'הלוואה', amount: 1666, plannedAmount: 1666, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'fix-29', type: 'fixed', category: 'חסכונות והשקעות', desc: 'חסכון ילדים', amount: 1000, plannedAmount: 1000, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-1', type: 'variable', category: 'בריאות', desc: 'סופר פארם', amount: 666, plannedAmount: 666, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-2', type: 'variable', category: 'בריאות', desc: 'יבגני ויטמינים', amount: 240, plannedAmount: 240, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 3760, plannedAmount: 3760, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-4', type: 'variable', category: 'הוצאות אישיות (בזבוזים)', desc: 'יבגני הוצאות אישיות', amount: 170, plannedAmount: 170, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-5', type: 'variable', category: 'הוצאות אישיות (בזבוזים)', desc: 'גלית הוצאות אישיות', amount: 939, plannedAmount: 939, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, active: true, highlight: true, extraordinary: false },
+            { id: 'var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 250, plannedAmount: 250, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 890, plannedAmount: 890, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-8', type: 'variable', category: 'מסעדות ובילויים', desc: 'טיול קורס', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'מזומן', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-9', type: 'variable', category: 'רכב ותחבורה', desc: 'רכב דלק', amount: 1022, plannedAmount: 1022, buyer: 'יבגני', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-10', type: 'variable', category: 'ביגוד והנעלה', desc: 'מעיל גלית', amount: 593, plannedAmount: 500, buyer: 'גלית', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-11', type: 'variable', category: 'חיות מחמד', desc: 'חתול', amount: 150, plannedAmount: 150, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'var-12', type: 'variable', category: 'חופשות ונסיעות', desc: 'חול', amount: 6100, plannedAmount: 6100, buyer: 'משותף', method: 'כרטיס אשראי', paid: true, active: true, highlight: true, extraordinary: false }
+          ]
+        },
+        '2027-01': {
+          items: [
+            { id: 'tx-1798122341743', type: 'variable', category: 'הוצאות אישיות (בזבוזים)', desc: 'הוצאות יבגני', amount: 0, plannedAmount: 200, buyer: 'יבגני', method: 'כרטיס אשראי', date: '2026-12-24', paid: true, active: true, highlight: false, extraordinary: false },
+            { id: 'roll-variable_expected-var-3', type: 'variable', category: 'מזון ומשק בית', desc: 'אוכל וסופר', amount: 0, plannedAmount: 3000, buyer: 'משותף', method: 'כרטיס אשראי', date: '2026-12-24', paid: true, active: true, highlight: false, extraordinary: false, expected: true },
+            { id: 'roll-variable_expected-var-5', type: 'variable', category: 'הוצאות אישיות (בזבוזים)', desc: 'גלית הוצאות אישיות', amount: 0, plannedAmount: 500, buyer: 'גלית', method: 'כרטיס אשראי', date: '2026-12-24', paid: true, active: true, highlight: true, extraordinary: false, expected: true },
+            { id: 'roll-variable_expected-var-6', type: 'variable', category: 'מסעדות ובילויים', desc: 'ארומה - הזמנת קפה משותפת', amount: 0, plannedAmount: 300, buyer: 'משותף', method: 'כרטיס אשראי', date: '2026-12-24', paid: true, active: true, highlight: false, extraordinary: false, expected: true },
+            { id: 'roll-variable_expected-var-7', type: 'variable', category: 'מסעדות ובילויים', desc: 'בילוי זוגי', amount: 0, plannedAmount: 1000, buyer: 'משותף', method: 'כרטיס אשראי', date: '2026-12-24', paid: true, active: true, highlight: false, extraordinary: false, expected: true },
+            { id: 'roll-variable_expected-var-9', type: 'variable', category: 'רכב ותחבורה', desc: 'רכב דלק', amount: 0, plannedAmount: 1000, buyer: 'יבגני', method: 'כרטיס אשראי', date: '2026-12-24', paid: true, active: true, highlight: false, extraordinary: false, expected: true },
+            { id: 'roll-fixed_income-inc-1', type: 'income', category: 'הכנסות', desc: 'שכר יבגני', amount: 20000, plannedAmount: 20000, buyer: 'יבגני', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-inc-2', type: 'income', category: 'הכנסות', desc: 'שכר גלית', amount: 10200, plannedAmount: 10200, buyer: 'גלית', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-inc-3', type: 'income', category: 'הכנסות', desc: 'קצבת ילדים', amount: 260, plannedAmount: 260, buyer: 'משותף', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-1', type: 'fixed', category: 'מנויים ותקשורת', desc: 'טלפון נייד', amount: 40, plannedAmount: 40, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-2', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תשתית אנטרנט', amount: 113, plannedAmount: 113, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-5', type: 'fixed', category: 'דיור ומשכנתא', desc: 'מים וביוב', amount: 288, plannedAmount: 288, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-6', type: 'fixed', category: 'דיור ומשכנתא', desc: 'משכנתא', amount: 6000, plannedAmount: 6000, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: true },
+            { id: 'roll-fixed_income-fix-7', type: 'fixed', category: 'דיור ומשכנתא', desc: 'ועד בית/ מיסי ישוב', amount: 280, plannedAmount: 280, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-8', type: 'fixed', category: 'דיור ומשכנתא', desc: 'שכר דירה', amount: 4500, plannedAmount: 4500, buyer: 'משותף', method: 'העברה בנקאית', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-9', type: 'fixed', category: 'ילדים וחינוך', desc: 'גן יולי', amount: 1929, plannedAmount: 1929, buyer: 'משותף', method: 'העברה בנקאית', frequency: 'monthly', date: '2026-12-24', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-10', type: 'fixed', category: 'ילדים וחינוך', desc: 'חוג אליאנה', amount: 370, plannedAmount: 370, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-11', type: 'fixed', category: 'ילדים וחינוך', desc: 'צהרון אליאנה', amount: 900, plannedAmount: 900, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-12', type: 'fixed', category: 'ביטוחים', desc: 'קופ"ח ביטוח משלים', amount: 500, plannedAmount: 500, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', date: '2026-12-24', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-13', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח רפואי פרטי', amount: 340, plannedAmount: 340, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-14', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח שיניים', amount: 115, plannedAmount: 115, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-15', type: 'fixed', category: 'ביטוחים', desc: 'ביטוח דירה', amount: 61, plannedAmount: 61, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-16', type: 'fixed', category: 'רכב ותחבורה', desc: 'טיפול ורישוי רכב', amount: 0, plannedAmount: 0, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'yearly', date: '2026-12-24', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-17', type: 'fixed', category: 'רכב ותחבורה', desc: 'ביטוח רכב מקיף וחובה', amount: 355, plannedAmount: 355, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-18', type: 'fixed', category: 'רכב ותחבורה', desc: 'פנגו', amount: 46, plannedAmount: 46, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-19', type: 'fixed', category: 'רכב ותחבורה', desc: 'חניה/כביש 6', amount: 50, plannedAmount: 50, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', date: '2026-12-24', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-20', type: 'fixed', category: 'טיפוח', desc: 'תספורת יבגני', amount: 210, plannedAmount: 210, buyer: 'יבגני', method: 'מזומן', frequency: 'monthly', date: '2026-12-24', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-21', type: 'fixed', category: 'טיפוח', desc: 'קרם יבגני', amount: 0, plannedAmount: 0, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'monthly', date: '2026-12-24', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-22', type: 'fixed', category: 'טיפוח', desc: 'ציפורניים', amount: 380, plannedAmount: 380, buyer: 'גלית', method: 'מזומן', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-24', type: 'fixed', category: 'מנויים ותקשורת', desc: 'GPT', amount: 68, plannedAmount: 68, buyer: 'יבגני', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-25', type: 'fixed', category: 'מנויים ותקשורת', desc: 'יוטוב', amount: 31, plannedAmount: 31, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-26', type: 'fixed', category: 'מנויים ותקשורת', desc: 'NETFLIX', amount: 34, plannedAmount: 34, buyer: 'משותף', method: 'כרטיס אשראי', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-27', type: 'fixed', category: 'מנויים ותקשורת', desc: 'תמי4', amount: 42, plannedAmount: 42, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-28', type: 'fixed', category: 'הלוואות והתחייבויות', desc: 'הלוואה', amount: 1666, plannedAmount: 1666, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false },
+            { id: 'roll-fixed_income-fix-29', type: 'fixed', category: 'חסכונות והשקעות', desc: 'חסכון ילדים', amount: 1000, plannedAmount: 1000, buyer: 'משותף', method: 'הוראת קבע', frequency: 'monthly', paid: true, active: true, highlight: false }
+          ]
+        },
+        '2027-02': { items: [] }
+      },
+      installments: [
+        { id: 'cc-1', name: 'יעיל ביוטי', monthly: 750, current: 3, baseCurrent: 4, total: 6, start: '2026-11', buyer: 'גלית', category: 'טיפוח', status: 'active', overrides: { '2027-01': 3 }, paidMonths: {}, paidThisMonth: true },
+        { id: 'cc-2', name: 'ארון', monthly: 1148, current: 2, baseCurrent: 3, total: 10, start: '2026-12', buyer: 'משותף', category: 'דיור ומשכנתא', status: 'active', overrides: { '2027-01': 2 }, paidMonths: {}, paidThisMonth: false },
+        { id: 'cc-3', name: 'מוצרי חשמל', monthly: 2835, current: 5, baseCurrent: 6, total: 6, start: '2026-08', buyer: 'משותף', category: 'דיור ומשכנתא', status: 'completed', overrides: { '2027-01': 5 }, paidMonths: {}, paidThisMonth: true },
+        { id: 'cc-4', name: 'כרטיס טיסה', monthly: 2734, current: 4, baseCurrent: 5, total: 5, start: '2026-10', buyer: 'משותף', category: 'חופשות ונסיעות', status: 'active', overrides: { '2027-01': 4 }, paidMonths: {}, paidThisMonth: true }
+      ],
+      installmentsHistory: [],
+      extraBalances: [
+        { id: 'eb-1', name: 'בנק יהב', amount: -3000, note: 'יתרת חשבון עו״ש' },
+        { id: 'eb-2', name: 'בנק מסד', amount: 0, note: 'ללא יתרה פעילה' },
+        { id: 'eb-3', name: 'מוצרי חשמל - חשמל נט', amount: 17000, note: 'לבדוק חפיפה מול תשלומי אשראי' },
+        { id: 'eb-4', name: 'שיש', amount: 23000, note: 'התחייבות דירה' },
+        { id: 'eb-5', name: 'ארון', amount: 0, note: 'לבדוק חפיפה מול תשלומי אשראי' }
+      ],
+      budgetAllocations: {
+        '2027-02': { yevgeny: 550, leisure: 1290, fuel: 1000, extraordinary: 0, galit: 550, food: 3760 },
+        '2027-01': { fuel: 1000, yevgeny: 200, leisure: 1000, galit: 500, extraordinary: 0, food: 3000 },
+        '2026-12': { galit: 500, food: 3000, extraordinary: 0, leisure: 1000, yevgeny: 200, fuel: 1100 }
+      },
+      auditLog: [
+        { id: 'log-backup-seed', ts: '2026-12-25T17:13:15.742Z', actor: 'יבגני', action: 'טעינת גיבוי Litvin_Finance_Backup_2026-12' }
+      ]
     };
 
-    const DEFAULT_INSTALLMENTS = [
-      { id: 'cc-1', name: 'יעיל ביוטי', monthly: 750, current: 2, baseCurrent: 2, total: 6, start: '2026-11', buyer: 'גלית', category: 'הוצאות אישיות וטיפוח', status: 'active', overrides: {}, paidMonths: {} },
-      { id: 'cc-2', name: 'ארון', monthly: 1148, current: 1, baseCurrent: 1, total: 10, start: '2026-12', buyer: 'משותף', category: 'דיור ומשכנתא', status: 'active', overrides: {}, paidMonths: {} },
-      { id: 'cc-3', name: 'מוצרי חשמל', monthly: 2835, current: 5, baseCurrent: 5, total: 6, start: '2026-08', buyer: 'משותף', category: 'דיור ומשכנתא', status: 'active', overrides: {}, paidMonths: {} },
-      { id: 'cc-4', name: 'כרטיס טיסה', monthly: 2734, current: 3, baseCurrent: 3, total: 5, start: '2026-10', buyer: 'משותף', category: 'חופשות ונסיעות', status: 'active', overrides: {}, paidMonths: {} }
-    ];
-
-    const DEFAULT_EXTRA_BALANCES = [
-      { id: 'eb-1', name: 'בנק יהב', amount: -3000, note: 'יתרת חשבון עו״ש' },
-      { id: 'eb-2', name: 'בנק מסד', amount: 0, note: 'ללא יתרה פעילה' },
-      { id: 'eb-3', name: 'מוצרי חשמל - חשמל נט', amount: 17000, note: 'לבדוק חפיפה מול תשלומי אשראי' },
-      { id: 'eb-4', name: 'שיש', amount: 23000, note: 'התחייבות דירה' },
-      { id: 'eb-5', name: 'ארון', amount: 0, note: 'לבדוק חפיפה מול תשלומי אשראי' }
-    ];
+    const DEFAULT_CATEGORIES = BACKUP_SEED.categories;
+    const SEED_MONTHS = BACKUP_SEED.months;
+    const DEFAULT_INSTALLMENTS = BACKUP_SEED.installments;
+    const DEFAULT_EXTRA_BALANCES = BACKUP_SEED.extraBalances;
 
     let charts = {};
     let activeTabName = 'dashboard';
@@ -676,24 +730,14 @@
     let cloud = { enabled: false, auth: null, db: null, user: null, unsub: null, saving: false, autoLoginAttempted: false };
 
     function cloneSeed() {
-      return {
-        currentMonth: '2026-12',
-        profile: 'יבגני',
-        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-        months: JSON.parse(JSON.stringify(SEED_MONTHS)),
-        installments: JSON.parse(JSON.stringify(DEFAULT_INSTALLMENTS)),
-        installmentsHistory: [],
-        extraBalances: JSON.parse(JSON.stringify(DEFAULT_EXTRA_BALANCES)),
-        budgetAllocations: {},
-        auditLog: [{ id: 'log-init', ts: new Date().toISOString(), actor: 'מערכת', action: 'טעינת נתוני דצמבר 2026 המלאים (ללא כפילויות)' }]
-      };
+      return JSON.parse(JSON.stringify(BACKUP_SEED));
     }
 
     function normalizeState(parsed) {
       const base = cloneSeed();
       if (!parsed || typeof parsed !== 'object') return base;
-      parsed.currentMonth = parsed.currentMonth || '2026-12';
-      parsed.profile = parsed.profile || 'יבגני';
+      parsed.currentMonth = parsed.currentMonth || base.currentMonth;
+      parsed.profile = parsed.profile || base.profile;
       parsed.categories = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : base.categories;
       parsed.months = parsed.months && typeof parsed.months === 'object' ? parsed.months : base.months;
       if (!parsed.months['2026-12'] || !Array.isArray(parsed.months['2026-12'].items) || parsed.months['2026-12'].items.length === 0) {
@@ -702,7 +746,7 @@
       parsed.installments = Array.isArray(parsed.installments) && parsed.installments.length ? parsed.installments : base.installments;
       parsed.installmentsHistory = Array.isArray(parsed.installmentsHistory) ? parsed.installmentsHistory : [];
       parsed.extraBalances = Array.isArray(parsed.extraBalances) ? parsed.extraBalances : base.extraBalances;
-      parsed.budgetAllocations = parsed.budgetAllocations && typeof parsed.budgetAllocations === 'object' ? parsed.budgetAllocations : {};
+      parsed.budgetAllocations = parsed.budgetAllocations && typeof parsed.budgetAllocations === 'object' ? parsed.budgetAllocations : base.budgetAllocations;
       parsed.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : base.auditLog;
       return parsed;
     }
@@ -718,7 +762,7 @@
     function resetDemoData() {
       localStorage.removeItem(STORAGE_KEY);
       state = cloneSeed();
-      saveState('איפוס לנתוני ברירת מחדל של דצמבר 2026');
+      saveState('איפוס לנתוני הגיבוי של דצמבר 2026');
       showToast('הנתונים אופסו בהצלחה');
     }
 
@@ -845,11 +889,11 @@
       if (!state.budgetAllocations[month]) {
         const items = getMonthItems(month).filter(i => i.type === 'variable');
         state.budgetAllocations[month] = {
-          galit: items.filter(i => isPersonalWasteItem(i) && i.buyer === 'גלית').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 939,
-          yevgeny: items.filter(i => isPersonalWasteItem(i) && i.buyer === 'יבגני').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 170,
-          leisure: items.filter(i => i.category === 'מסעדות ובילויים').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 1290,
-          food: items.filter(i => i.category === 'מזון ומשק בית').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 3760,
-          fuel: items.filter(i => i.category === 'רכב ותחבורה' && String(i.desc || '').includes('דלק')).reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 1022,
+          galit: items.filter(i => isPersonalWasteItem(i) && i.buyer === 'גלית').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 500,
+          yevgeny: items.filter(i => isPersonalWasteItem(i) && i.buyer === 'יבגני').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 200,
+          leisure: items.filter(i => i.category === 'מסעדות ובילויים').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 1000,
+          food: items.filter(i => i.category === 'מזון ומשק בית').reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 3000,
+          fuel: items.filter(i => i.category === 'רכב ותחבורה' && String(i.desc || '').includes('דלק')).reduce((s, i) => s + Number(i.plannedAmount ?? i.amount ?? 0), 0) || 1000,
           extraordinary: 0
         };
       }
@@ -1276,4 +1320,47 @@
           .reduce((sum, i) => sum + itemEffectiveAmount(i), 0)
           + (cat.id === 'credit' ? s.creditMonthly : 0);
         const budget = Number(cat.budget || 0);
-        const pct
+        const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+        const isOver = budget > 0 && spent > budget;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 border-r-4" style="border-right-color:${escapeHtml(cat.color || '#0f2342')}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-[#0f2342] truncate">${escapeHtml(cat.icon || '🏷️')} ${escapeHtml(cat.name)}</span>
+              <div class="flex items-center gap-1.5 shrink-0 no-print">
+                <button type="button" onclick="openCategoryModal('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-indigo-700 font-bold">עריכה</button>
+                <button type="button" onclick="deleteCategory('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">מחיקה</button>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-600">
+              <span>תחזית/ניצול: <strong class="${isOver ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(spent)}</strong></span>
+              <span>תקרה: <strong>${fmtILS(budget)}</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full" style="width:${pct}%;background:${isOver ? '#e11d48' : (cat.color || '#0f2342')}"></div>
+            </div>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    function openCategoryModal(id = null) {
+      const cat = id ? (state.categories || []).find(c => c.id === id) : null;
+      document.getElementById('categoryModalTitle').textContent = cat ? 'עריכת קטגוריה' : 'קטגוריה חדשה';
+      document.getElementById('catId').value = cat ? cat.id : '';
+      document.getElementById('catName').value = cat ? cat.name : '';
+      document.getElementById('catBudget').value = cat ? (cat.budget ?? 0) : 1000;
+      document.getElementById('catIcon').value = cat ? (cat.icon || '🏷️') : '🏷️';
+      document.getElementById('catColor').value = cat ? (cat.color || '#0f2342') : '#0f2342';
+      openModal('categoryModal');
+      setTimeout(() => document.getElementById('catName')?.focus(), 50);
+    }
+
+    function saveCategoryForm(e) {
+      e.preventDefault();
+      state.categories = Array.isArray(state.categories) ? state.categories : [];
+      const id = document.getElementById('catId').value;
+      const name = document.getElementById('catName').value.trim();
+      if (!name) return showToast('יש להזין שם קטגוריה');
+      const payload = {
+        name,
+        budget: Number(document.getElementById('catBudget').value) || 0,
+        icon: document.getElementBy
