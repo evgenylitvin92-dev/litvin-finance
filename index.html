@@ -312,15 +312,19 @@
 
       <!-- TAB 5: CATEGORIES -->
       <section id="tab-categories" class="tab-panel hidden space-y-4">
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-          <h2 class="font-extrabold text-[#0f2342] text-lg">קטגוריות ותקרות תקציב חודשיות</h2>
-          <button type="button" onclick="addNewCategoryPrompt()" class="bg-[#0f2342] text-white font-bold px-4 py-2 rounded-xl text-sm">+ קטגוריה חדשה</button>
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-[#0f2342] text-lg">קטגוריות ותקרות תקציב חודשיות</h2>
+            <p class="text-xs text-slate-500">עריכת שם, קבוצה, אייקון, צבע ותקציב חודשי, הוספה או מחיקה.</p>
+          </div>
+          <button type="button" onclick="openCategoryModal()" class="bg-[#0f2342] text-white font-bold px-4 py-2 rounded-xl text-sm">+ קטגוריה חדשה</button>
         </div>
         <div id="categoriesGrid" class="space-y-5"></div>
       </section>
 
       <!-- TAB 6: REPORTS -->
       <section id="tab-reports" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="reportsSummaryKpis"></div>
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <h2 class="font-extrabold text-[#0f2342] text-lg mb-3">תחזית תזרים מזומנים ל-12 חודשים</h2>
           <div class="h-72"><canvas id="cashflow12Chart"></canvas></div>
@@ -370,6 +374,53 @@
     <button type="button" onclick="switchTab('installments')" class="flex flex-col items-center text-[11px] font-semibold text-rose-700 px-2 py-1">💳<span>אשראי</span></button>
     <button type="button" onclick="switchTab('reports')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 px-2 py-1">📈<span>דוחות</span></button>
   </nav>
+
+  <!-- Category Modal -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <h3 id="categoryModalTitle" class="font-extrabold text-lg text-[#0f2342]">קטגוריה חדשה</h3>
+        <button type="button" onclick="closeModal('categoryModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <form onsubmit="saveCategoryForm(event)" class="space-y-3">
+        <input type="hidden" id="catId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">שם קטגוריה</label>
+          <input id="catName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">קבוצה</label>
+            <select id="catGroup" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="housing_edu">דיור וחינוך</option>
+              <option value="living_transport">מחיה ותחבורה</option>
+              <option value="health_care">בריאות וטיפוח</option>
+              <option value="leisure_travel">פנאי וחו״ל</option>
+              <option value="finance_income">פיננסים והכנסות</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">תקציב חודשי (₪)</label>
+            <input id="catBudget" type="number" step="1" min="0" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">אייקון</label>
+            <input id="catIcon" type="text" value="🏷️" maxlength="4" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">צבע</label>
+            <input id="catColor" type="color" value="#0f2342" class="w-full h-10 rounded-xl border border-slate-200 px-1 py-1" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-[#0f2342] text-white font-bold py-2.5 rounded-xl">שמור קטגוריה</button>
+          <button type="button" onclick="closeModal('categoryModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Extra Balance Modal -->
   <div id="extraBalanceModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3">
@@ -630,6 +681,7 @@
     ];
 
     let charts = {};
+    let activeTabName = 'dashboard';
     let state = loadState();
     let cloud = { enabled: false, auth: null, db: null, user: null, unsub: null, saving: false };
 
@@ -715,10 +767,16 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function switchTab(tabName) {
+      activeTabName = tabName;
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + tabName)?.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.tab === tabName));
       renderAll();
+      requestAnimationFrame(() => {
+        Object.values(charts).forEach(ch => {
+          try { ch.resize(); } catch {}
+        });
+      });
     }
 
     function switchRecurringSubTab(sub) {
@@ -853,6 +911,13 @@
       return { income, fixed, variableActual, variablePlanned, variableEffective, manualExtraTotal, creditMonthly, totalExpenses, balance, paidExpenses, futureCCBalance };
     }
 
+    function destroyChart(key) {
+      if (charts[key]) {
+        try { charts[key].destroy(); } catch {}
+        delete charts[key];
+      }
+    }
+
     function renderAll() {
       ensureMonthOption(state.currentMonth);
       document.getElementById('monthSelector').value = state.currentMonth;
@@ -921,7 +986,7 @@
         const cur = getInstallmentCurrentForMonth(cc);
         if (cc.total - cur + 1 <= 1) alerts.push(`💳 תשלום אשראי "${cc.name}" עומד להסתיים החודש!`);
       });
-      document.getElementById('alertsContainer').innerHTML = alerts.slice(0, 4).map(a => `<div class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200">${a}</div>`).join('');
+      document.getElementById('alertsContainer').innerHTML = alerts.slice(0, 4).map(a => `<div class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold bg-rose-50 text-rose-800 border border-rose-200">${escapeHtml(a)}</div>`).join('');
     }
 
     function renderDashboard() {
@@ -971,10 +1036,11 @@
           <div class="font-extrabold text-rose-700 text-base whitespace-nowrap">${fmtILS(h.amount)}</div>
         </div>`).join('');
 
-      renderCharts(s);
+      renderDashboardCharts(s);
     }
 
-    function renderCharts(s) {
+    function renderDashboardCharts(s) {
+      if (activeTabName !== 'dashboard') return;
       const items = getMonthItems();
       const groupTotals = {};
       Object.values(CATEGORY_GROUPS).forEach(g => { groupTotals[g.label] = 0; });
@@ -984,11 +1050,26 @@
         groupTotals[grpLabel] = (groupTotals[grpLabel] || 0) + itemEffectiveAmount(i);
       });
       groupTotals['פיננסים והכנסות'] = (groupTotals['פיננסים והכנסות'] || 0) + s.creditMonthly;
-      if (charts.cat) charts.cat.destroy();
-      charts.cat = new Chart(document.getElementById('categoryChart'), { type: 'doughnut', data: { labels: Object.keys(groupTotals), datasets: [{ data: Object.values(groupTotals), backgroundColor: ['#e11d48','#0284c7','#0d9488','#d97706','#059669'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } } });
 
-      if (charts.comp) charts.comp.destroy();
-      charts.comp = new Chart(document.getElementById('comparisonChart'), { type: 'bar', data: { labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (תחזית)`], datasets: [{ label: 'הכנסות', data: [29800, 30460, s.income], backgroundColor: '#10b981', borderRadius: 8 }, { label: 'הוצאות (כולל תכנון)', data: [37200, 39100, s.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false } });
+      destroyChart('cat');
+      charts.cat = new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(groupTotals), datasets: [{ data: Object.values(groupTotals), backgroundColor: ['#e11d48','#0284c7','#0d9488','#d97706','#059669'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+      });
+
+      destroyChart('comp');
+      charts.comp = new Chart(document.getElementById('comparisonChart'), {
+        type: 'bar',
+        data: {
+          labels: ['אוקטובר 2026', 'נובמבר 2026', `${state.currentMonth} (תחזית)`],
+          datasets: [
+            { label: 'הכנסות', data: [29800, 30460, s.income], backgroundColor: '#10b981', borderRadius: 8 },
+            { label: 'הוצאות (כולל תכנון)', data: [37200, 39100, s.totalExpenses], backgroundColor: '#e11d48', borderRadius: 8 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
     }
 
     function renderTransactions() {
@@ -1091,8 +1172,15 @@
           return (diff >= 0 && diff < Number(cc.total || 1)) ? sum + Number(cc.monthly || 0) : sum;
         }, 0));
       }
-      if (charts.cc) charts.cc.destroy();
-      charts.cc = new Chart(document.getElementById('installmentsForecastChart'), { type: 'bar', data: { labels, datasets: [{ label: 'התחייבות אשראי חודשית (₪)', data, backgroundColor: '#e11d48', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false } });
+
+      if (activeTabName === 'installments') {
+        destroyChart('cc');
+        charts.cc = new Chart(document.getElementById('installmentsForecastChart'), {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'התחייבות אשראי חודשית (₪)', data, backgroundColor: '#e11d48', borderRadius: 8 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+      }
     }
 
     function adjustInstallmentForMonth(id, delta) {
@@ -1134,7 +1222,7 @@
       document.getElementById('ccCurrent').value = 1;
       document.getElementById('ccTotal').value = 6;
       document.getElementById('ccStart').value = state.currentMonth;
-      document.getElementById('ccCategory').innerHTML = state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      document.getElementById('ccCategory').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
       openModal('installmentModal');
     }
 
@@ -1148,7 +1236,7 @@
       document.getElementById('ccTotal').value = cc.total;
       document.getElementById('ccStart').value = cc.start || state.currentMonth;
       document.getElementById('ccBuyer').value = cc.buyer || 'משותף';
-      document.getElementById('ccCategory').innerHTML = state.categories.map(c => `<option value="${c.name}" ${c.name === cc.category ? 'selected' : ''}>${c.name}</option>`).join('');
+      document.getElementById('ccCategory').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${c.name === cc.category ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
       openModal('installmentModal');
     }
 
@@ -1175,35 +1263,108 @@
     }
 
     function renderCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      if (!grid) return;
       const items = getMonthItems();
       const s = computeMonthSummary();
-      document.getElementById('categoriesGrid').innerHTML = Object.entries(CATEGORY_GROUPS).map(([gKey, grp]) => `
-        <div class="space-y-2.5">
-          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${grp.color}"></span><h3 class="font-extrabold text-[#0f2342] text-sm sm:text-base">${grp.label}</h3></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${state.categories.filter(c => c.group === gKey).map(cat => {
-              const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((sum, i) => sum + Number(i.amount || 0), 0) + (cat.id === 'credit' ? s.creditMonthly : 0);
-              const pct = cat.budget ? Math.min(100, Math.round((spent / cat.budget) * 100)) : 0;
-              return `<div class="glass-card rounded-2xl p-4 space-y-2"><div class="flex justify-between font-bold text-sm"><span>${cat.icon} ${escapeHtml(cat.name)}</span><button type="button" onclick="editCategoryBudget('${cat.id}')" class="text-xs text-indigo-600">תקציב</button></div><div class="flex justify-between text-xs text-slate-600"><span>ניצול: ${fmtILS(spent)}</span><span>תקרה: ${fmtILS(cat.budget)}</span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full" style="width:${pct}%;background:${cat.color}"></div></div></div>`;
-            }).join('')}
-          </div>
-        </div>`).join('');
+      const cats = Array.isArray(state.categories) ? state.categories : [];
+
+      grid.innerHTML = Object.entries(CATEGORY_GROUPS).map(([gKey, grp]) => {
+        const groupCats = cats.filter(c => (c.group || 'living_transport') === gKey);
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${grp.color}"></span>
+                <h3 class="font-extrabold text-[#0f2342] text-sm sm:text-base">${escapeHtml(grp.label)}</h3>
+                <span class="text-xs text-slate-400">(${groupCats.length})</span>
+              </div>
+              <button type="button" onclick="openCategoryModal(null, '${gKey}')" class="text-xs font-bold text-[#0f2342] hover:underline no-print">+ הוסף לקבוצה</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${groupCats.map(cat => {
+                const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((sum, i) => sum + Number(i.amount || 0), 0) + (cat.id === 'credit' ? s.creditMonthly : 0);
+                const pct = cat.budget ? Math.min(100, Math.round((spent / cat.budget) * 100)) : 0;
+                return `
+                  <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm text-[#0f2342] truncate">${escapeHtml(cat.icon || '🏷️')} ${escapeHtml(cat.name)}</span>
+                      <div class="flex items-center gap-1.5 shrink-0 no-print">
+                        <button type="button" onclick="openCategoryModal('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-indigo-700 font-bold">עריכה</button>
+                        <button type="button" onclick="deleteCategory('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">מחיקה</button>
+                      </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600">
+                      <span>ניצול: <strong>${fmtILS(spent)}</strong></span>
+                      <span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full" style="width:${pct}%;background:${cat.color || grp.color}"></div>
+                    </div>
+                  </div>`;
+              }).join('') || '<div class="col-span-full text-xs text-slate-400 bg-white rounded-2xl p-3 border border-slate-100">אין קטגוריות בקבוצה זו</div>'}
+            </div>
+          </div>`;
+      }).join('');
     }
 
-    function editCategoryBudget(id) {
-      const cat = state.categories.find(c => c.id === id);
-      if (!cat) return;
-      const v = prompt(`תקציב חודשי עבור ${cat.name}:`, cat.budget);
-      if (v === null) return;
-      cat.budget = Number(v) || 0;
-      saveState(`עדכון תקציב ${cat.name}`);
+    function openCategoryModal(id = null, defaultGroup = 'living_transport') {
+      const cat = id ? (state.categories || []).find(c => c.id === id) : null;
+      document.getElementById('categoryModalTitle').textContent = cat ? 'עריכת קטגוריה' : 'קטגוריה חדשה';
+      document.getElementById('catId').value = cat ? cat.id : '';
+      document.getElementById('catName').value = cat ? cat.name : '';
+      document.getElementById('catGroup').value = cat ? (cat.group || 'living_transport') : defaultGroup;
+      document.getElementById('catBudget').value = cat ? (cat.budget ?? 0) : 1000;
+      document.getElementById('catIcon').value = cat ? (cat.icon || '🏷️') : '🏷️';
+      document.getElementById('catColor').value = cat ? (cat.color || '#0f2342') : '#0f2342';
+      openModal('categoryModal');
+      setTimeout(() => document.getElementById('catName')?.focus(), 50);
     }
 
-    function addNewCategoryPrompt() {
-      const name = prompt('שם קטגוריה חדשה:');
-      if (!name) return;
-      state.categories.push({ id: 'cat-' + Date.now(), group: 'living_transport', name: name.trim(), color: '#0f2342', icon: '🏷️', budget: 1000 });
-      saveState(`הוספת קטגוריה ${name.trim()}`);
+    function saveCategoryForm(e) {
+      e.preventDefault();
+      state.categories = Array.isArray(state.categories) ? state.categories : [];
+      const id = document.getElementById('catId').value;
+      const name = document.getElementById('catName').value.trim();
+      if (!name) return showToast('יש להזין שם קטגוריה');
+      const payload = {
+        name,
+        group: document.getElementById('catGroup').value,
+        budget: Number(document.getElementById('catBudget').value) || 0,
+        icon: document.getElementById('catIcon').value.trim() || '🏷️',
+        color: document.getElementById('catColor').value || '#0f2342'
+      };
+      if (id) {
+        const cat = state.categories.find(c => c.id === id);
+        if (cat) {
+          const oldName = cat.name;
+          Object.assign(cat, payload);
+          if (oldName !== name) {
+            Object.values(state.months || {}).forEach(m => {
+              (m.items || []).forEach(item => { if (item.category === oldName) item.category = name; });
+            });
+            (state.installments || []).forEach(cc => { if (cc.category === oldName) cc.category = name; });
+          }
+          closeModal('categoryModal');
+          saveState(`עריכת קטגוריה: ${name}`);
+          showToast('הקטגוריה עודכנה');
+        }
+      } else {
+        state.categories.push({ id: 'cat-' + Date.now(), ...payload });
+        closeModal('categoryModal');
+        saveState(`הוספת קטגוריה: ${name}`);
+        showToast('הקטגוריה נוספה');
+      }
+    }
+
+    function deleteCategory(id) {
+      const idx = (state.categories || []).findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const removed = state.categories[idx];
+      if (!confirm(`למחוק את הקטגוריה "${removed.name}"?`)) return;
+      state.categories.splice(idx, 1);
+      saveState(`מחיקת קטגוריה: ${removed.name}`);
+      showToast('הקטגוריה נמחקה');
     }
 
     function renderReports() {
@@ -1219,8 +1380,34 @@
         }, 0);
         series.push(s.income - (s.fixed + s.variableEffective + ccSum));
       }
-      if (charts.cf12) charts.cf12.destroy();
-      charts.cf12 = new Chart(document.getElementById('cashflow12Chart'), { type: 'line', data: { labels, datasets: [{ label: 'תזרים חודשי צפוי', data: series, borderColor: '#0f2342', backgroundColor: 'rgba(15,35,66,0.12)', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } });
+
+      const avg = series.reduce((a, b) => a + b, 0) / (series.length || 1);
+      const minVal = Math.min(...series);
+      document.getElementById('reportsSummaryKpis').innerHTML = `
+        <div class="glass-card rounded-2xl p-3.5"><div class="text-xs text-slate-500">תזרים ממוצע ל-12 חודשים</div><div class="text-lg font-extrabold ${avg < 0 ? 'text-rose-700' : 'text-emerald-700'} mt-1">${fmtILS(avg)}</div></div>
+        <div class="glass-card rounded-2xl p-3.5"><div class="text-xs text-slate-500">החודש החלש ביותר</div><div class="text-lg font-extrabold ${minVal < 0 ? 'text-rose-700' : 'text-slate-900'} mt-1">${fmtILS(minVal)}</div></div>
+        <div class="glass-card rounded-2xl p-3.5"><div class="text-xs text-slate-500">יתרת אשראי עתידית</div><div class="text-lg font-extrabold text-rose-700 mt-1">${fmtILS(s.futureCCBalance)}</div></div>
+      `;
+
+      if (activeTabName === 'reports') {
+        destroyChart('cf12');
+        charts.cf12 = new Chart(document.getElementById('cashflow12Chart'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'תזרים חודשי צפוי (₪)',
+              data: series,
+              borderColor: '#0f2342',
+              backgroundColor: 'rgba(15,35,66,0.12)',
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
       document.getElementById('recommendationsList').innerHTML = [
         '<li class="p-3 rounded-xl bg-slate-50 border">💳 מוצרי חשמל (2,835 ₪/חודש) מסתיים לאחר תשלום 6/6.</li>',
         '<li class="p-3 rounded-xl bg-slate-50 border">✈️ ודאו שאין כפילות בין תקציב חופשות (6,100 ₪) לתשלומי כרטיס טיסה (2,734 ₪).</li>',
@@ -1332,7 +1519,7 @@
       document.getElementById('expPaid').checked = true;
       document.getElementById('expHighlight').checked = false;
       document.getElementById('expExtraordinary').checked = false;
-      document.getElementById('expCategory').innerHTML = state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      document.getElementById('expCategory').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
       openModal('expenseModal');
       setTimeout(() => document.getElementById('expAmount')?.focus(), 50);
     }
@@ -1352,7 +1539,7 @@
       document.getElementById('expPaid').checked = !!i.paid;
       document.getElementById('expHighlight').checked = !!i.highlight;
       document.getElementById('expExtraordinary').checked = isManualExtraordinary(i);
-      document.getElementById('expCategory').innerHTML = state.categories.map(c => `<option value="${c.name}" ${c.name === i.category ? 'selected' : ''}>${c.name}</option>`).join('');
+      document.getElementById('expCategory').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${c.name === i.category ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
       openModal('expenseModal');
     }
 
