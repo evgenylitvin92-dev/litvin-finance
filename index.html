@@ -181,7 +181,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קבוצת קטגוריות (כולל תכנון בתחזית)</h3>
+            <h3 class="font-bold text-[#0f2342] mb-3">התפלגות הוצאות לפי קטגוריות (כולל תכנון בתחזית)</h3>
             <div class="h-72"><canvas id="categoryChart"></canvas></div>
           </div>
           <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -315,11 +315,11 @@
         <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-[#0f2342] text-lg">קטגוריות ותקרות תקציב חודשיות</h2>
-            <p class="text-xs text-slate-500">עריכת שם, קבוצה, אייקון, צבע ותקציב חודשי, הוספה או מחיקה.</p>
+            <p class="text-xs text-slate-500">קטגוריות עצמאיות — עריכת שם, אייקון, צבע ותקציב חודשי, הוספה או מחיקה.</p>
           </div>
           <button type="button" onclick="openCategoryModal()" class="bg-[#0f2342] text-white font-bold px-4 py-2 rounded-xl text-sm">+ קטגוריה חדשה</button>
         </div>
-        <div id="categoriesGrid" class="space-y-5"></div>
+        <div id="categoriesGrid"></div>
       </section>
 
       <!-- TAB 6: REPORTS -->
@@ -388,23 +388,11 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">שם קטגוריה</label>
           <input id="catName" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">קבוצה</label>
-            <select id="catGroup" class="w-full rounded-xl border border-slate-200 px-3 py-2">
-              <option value="housing_edu">דיור וחינוך</option>
-              <option value="living_transport">מחיה ותחבורה</option>
-              <option value="health_care">בריאות וטיפוח</option>
-              <option value="leisure_travel">פנאי וחו״ל</option>
-              <option value="finance_income">פיננסים והכנסות</option>
-            </select>
-          </div>
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">תקציב חודשי (₪)</label>
             <input id="catBudget" type="number" step="1" min="0" required class="w-full rounded-xl border border-slate-200 px-3 py-2" />
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">אייקון</label>
             <input id="catIcon" type="text" value="🏷️" maxlength="4" class="w-full rounded-xl border border-slate-200 px-3 py-2" />
@@ -587,31 +575,23 @@
     const STORAGE_KEY = 'litvin_finance_v2';
     const FB_CONFIG_KEY = 'litvin_finance_fb_config_v1';
 
-    const CATEGORY_GROUPS = {
-      housing_edu: { label: 'דיור וחינוך', color: '#e11d48' },
-      living_transport: { label: 'מחיה ותחבורה', color: '#0284c7' },
-      health_care: { label: 'בריאות וטיפוח', color: '#0d9488' },
-      leisure_travel: { label: 'פנאי וחו״ל', color: '#d97706' },
-      finance_income: { label: 'פיננסים והכנסות', color: '#059669' }
-    };
-
     const DEFAULT_CATEGORIES = [
-      { id: 'housing', group: 'housing_edu', name: 'דיור ומשכנתא', color: '#e11d48', icon: '🏠', budget: 11068 },
-      { id: 'kids', group: 'housing_edu', name: 'ילדים וחינוך', color: '#7c3aed', icon: '🎒', budget: 3199 },
-      { id: 'food', group: 'living_transport', name: 'מזון ומשק בית', color: '#16a34a', icon: '🛒', budget: 3760 },
-      { id: 'transport', group: 'living_transport', name: 'רכב ותחבורה', color: '#475569', icon: '🚗', budget: 3094 },
-      { id: 'subscriptions', group: 'living_transport', name: 'מנויים ותקשורת', color: '#4f46e5', icon: '📡', budget: 402 },
-      { id: 'pets', group: 'living_transport', name: 'חיות מחמד', color: '#ca8a04', icon: '🐾', budget: 150 },
-      { id: 'health', group: 'health_care', name: 'בריאות', color: '#0d9488', icon: '🩺', budget: 906 },
-      { id: 'personal', group: 'health_care', name: 'הוצאות אישיות וטיפוח', color: '#db2777', icon: '✨', budget: 2009 },
-      { id: 'leisure', group: 'leisure_travel', name: 'מסעדות ובילויים', color: '#d97706', icon: '☕', budget: 1290 },
-      { id: 'fashion', group: 'leisure_travel', name: 'ביגוד והנעלה', color: '#9333ea', icon: '🧥', budget: 593 },
-      { id: 'travel', group: 'leisure_travel', name: 'חופשות ונסיעות', color: '#dc2626', icon: '✈️', budget: 6100 },
-      { id: 'insurance', group: 'finance_income', name: 'ביטוחים', color: '#0284c7', icon: '🛡️', budget: 1415 },
-      { id: 'loan', group: 'finance_income', name: 'הלוואות והתחייבויות', color: '#334155', icon: '🏦', budget: 1666 },
-      { id: 'savings', group: 'finance_income', name: 'חסכונות והשקעות', color: '#059669', icon: '🐷', budget: 1000 },
-      { id: 'credit', group: 'finance_income', name: 'תשלומים באשראי', color: '#b91c1c', icon: '💳', budget: 7467 },
-      { id: 'income', group: 'finance_income', name: 'הכנסות', color: '#15803d', icon: '💰', budget: 30460 }
+      { id: 'housing', name: 'דיור ומשכנתא', color: '#e11d48', icon: '🏠', budget: 11068 },
+      { id: 'kids', name: 'ילדים וחינוך', color: '#7c3aed', icon: '🎒', budget: 3199 },
+      { id: 'food', name: 'מזון ומשק בית', color: '#16a34a', icon: '🛒', budget: 3760 },
+      { id: 'transport', name: 'רכב ותחבורה', color: '#475569', icon: '🚗', budget: 3094 },
+      { id: 'subscriptions', name: 'מנויים ותקשורת', color: '#4f46e5', icon: '📡', budget: 402 },
+      { id: 'pets', name: 'חיות מחמד', color: '#ca8a04', icon: '🐾', budget: 150 },
+      { id: 'health', name: 'בריאות', color: '#0d9488', icon: '🩺', budget: 906 },
+      { id: 'personal', name: 'הוצאות אישיות וטיפוח', color: '#db2777', icon: '✨', budget: 2009 },
+      { id: 'leisure', name: 'מסעדות ובילויים', color: '#d97706', icon: '☕', budget: 1290 },
+      { id: 'fashion', name: 'ביגוד והנעלה', color: '#9333ea', icon: '🧥', budget: 593 },
+      { id: 'travel', name: 'חופשות ונסיעות', color: '#dc2626', icon: '✈️', budget: 6100 },
+      { id: 'insurance', name: 'ביטוחים', color: '#0284c7', icon: '🛡️', budget: 1415 },
+      { id: 'loan', name: 'הלוואות והתחייבויות', color: '#334155', icon: '🏦', budget: 1666 },
+      { id: 'savings', name: 'חסכונות והשקעות', color: '#059669', icon: '🐷', budget: 1000 },
+      { id: 'credit', name: 'תשלומים באשראי', color: '#b91c1c', icon: '💳', budget: 7467 },
+      { id: 'income', name: 'הכנסות', color: '#15803d', icon: '💰', budget: 30460 }
     ];
 
     const SEED_MONTHS = {
@@ -1042,19 +1022,28 @@
     function renderDashboardCharts(s) {
       if (activeTabName !== 'dashboard') return;
       const items = getMonthItems();
-      const groupTotals = {};
-      Object.values(CATEGORY_GROUPS).forEach(g => { groupTotals[g.label] = 0; });
+      const catTotals = {};
+
       items.filter(i => i.type !== 'income').forEach(i => {
-        const cat = state.categories.find(c => c.name === i.category);
-        const grpLabel = CATEGORY_GROUPS[cat?.group]?.label || 'מחיה ותחבורה';
-        groupTotals[grpLabel] = (groupTotals[grpLabel] || 0) + itemEffectiveAmount(i);
+        const key = i.category || 'ללא קטגוריה';
+        catTotals[key] = (catTotals[key] || 0) + itemEffectiveAmount(i);
       });
-      groupTotals['פיננסים והכנסות'] = (groupTotals['פיננסים והכנסות'] || 0) + s.creditMonthly;
+      if (s.creditMonthly > 0) {
+        catTotals['תשלומים באשראי'] = (catTotals['תשלומים באשראי'] || 0) + s.creditMonthly;
+      }
+
+      const sortedEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const labels = sortedEntries.map(([k]) => k);
+      const values = sortedEntries.map(([, v]) => v);
+      const colors = labels.map((name, idx) => {
+        const found = (state.categories || []).find(c => c.name === name);
+        return found?.color || ['#0f2342','#e11d48','#0284c7','#0d9488','#d97706','#7c3aed','#16a34a','#db2777'][idx % 8];
+      });
 
       destroyChart('cat');
       charts.cat = new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
-        data: { labels: Object.keys(groupTotals), datasets: [{ data: Object.values(groupTotals), backgroundColor: ['#e11d48','#0284c7','#0d9488','#d97706','#059669'] }] },
+        data: { labels, datasets: [{ data: values, backgroundColor: colors }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
       });
 
@@ -1267,53 +1256,43 @@
       if (!grid) return;
       const items = getMonthItems();
       const s = computeMonthSummary();
-      const cats = Array.isArray(state.categories) ? state.categories : [];
+      const cats = (Array.isArray(state.categories) && state.categories.length)
+        ? state.categories
+        : (state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)));
 
-      grid.innerHTML = Object.entries(CATEGORY_GROUPS).map(([gKey, grp]) => {
-        const groupCats = cats.filter(c => (c.group || 'living_transport') === gKey);
+      grid.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">` + cats.map(cat => {
+        const spent = items
+          .filter(i => i.type !== 'income' && i.category === cat.name)
+          .reduce((sum, i) => sum + itemEffectiveAmount(i), 0)
+          + (cat.id === 'credit' ? s.creditMonthly : 0);
+        const budget = Number(cat.budget || 0);
+        const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+        const isOver = budget > 0 && spent > budget;
         return `
-          <div class="space-y-2.5">
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 border-r-4" style="border-right-color:${escapeHtml(cat.color || '#0f2342')}">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full shrink-0" style="background:${grp.color}"></span>
-                <h3 class="font-extrabold text-[#0f2342] text-sm sm:text-base">${escapeHtml(grp.label)}</h3>
-                <span class="text-xs text-slate-400">(${groupCats.length})</span>
+              <span class="font-bold text-sm text-[#0f2342] truncate">${escapeHtml(cat.icon || '🏷️')} ${escapeHtml(cat.name)}</span>
+              <div class="flex items-center gap-1.5 shrink-0 no-print">
+                <button type="button" onclick="openCategoryModal('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-indigo-700 font-bold">עריכה</button>
+                <button type="button" onclick="deleteCategory('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">מחיקה</button>
               </div>
-              <button type="button" onclick="openCategoryModal(null, '${gKey}')" class="text-xs font-bold text-[#0f2342] hover:underline no-print">+ הוסף לקבוצה</button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${groupCats.map(cat => {
-                const spent = items.filter(i => i.type !== 'income' && i.category === cat.name).reduce((sum, i) => sum + Number(i.amount || 0), 0) + (cat.id === 'credit' ? s.creditMonthly : 0);
-                const pct = cat.budget ? Math.min(100, Math.round((spent / cat.budget) * 100)) : 0;
-                return `
-                  <div class="glass-card rounded-2xl p-4 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-sm text-[#0f2342] truncate">${escapeHtml(cat.icon || '🏷️')} ${escapeHtml(cat.name)}</span>
-                      <div class="flex items-center gap-1.5 shrink-0 no-print">
-                        <button type="button" onclick="openCategoryModal('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-indigo-700 font-bold">עריכה</button>
-                        <button type="button" onclick="deleteCategory('${cat.id}')" class="text-xs px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">מחיקה</button>
-                      </div>
-                    </div>
-                    <div class="flex justify-between text-xs text-slate-600">
-                      <span>ניצול: <strong>${fmtILS(spent)}</strong></span>
-                      <span>תקרה: <strong>${fmtILS(cat.budget)}</strong></span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div class="h-full" style="width:${pct}%;background:${cat.color || grp.color}"></div>
-                    </div>
-                  </div>`;
-              }).join('') || '<div class="col-span-full text-xs text-slate-400 bg-white rounded-2xl p-3 border border-slate-100">אין קטגוריות בקבוצה זו</div>'}
+            <div class="flex justify-between text-xs text-slate-600">
+              <span>תחזית/ניצול: <strong class="${isOver ? 'text-rose-700' : 'text-slate-900'}">${fmtILS(spent)}</strong></span>
+              <span>תקרה: <strong>${fmtILS(budget)}</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full" style="width:${pct}%;background:${isOver ? '#e11d48' : (cat.color || '#0f2342')}"></div>
             </div>
           </div>`;
-      }).join('');
+      }).join('') + `</div>`;
     }
 
-    function openCategoryModal(id = null, defaultGroup = 'living_transport') {
+    function openCategoryModal(id = null) {
       const cat = id ? (state.categories || []).find(c => c.id === id) : null;
       document.getElementById('categoryModalTitle').textContent = cat ? 'עריכת קטגוריה' : 'קטגוריה חדשה';
       document.getElementById('catId').value = cat ? cat.id : '';
       document.getElementById('catName').value = cat ? cat.name : '';
-      document.getElementById('catGroup').value = cat ? (cat.group || 'living_transport') : defaultGroup;
       document.getElementById('catBudget').value = cat ? (cat.budget ?? 0) : 1000;
       document.getElementById('catIcon').value = cat ? (cat.icon || '🏷️') : '🏷️';
       document.getElementById('catColor').value = cat ? (cat.color || '#0f2342') : '#0f2342';
@@ -1329,7 +1308,6 @@
       if (!name) return showToast('יש להזין שם קטגוריה');
       const payload = {
         name,
-        group: document.getElementById('catGroup').value,
         budget: Number(document.getElementById('catBudget').value) || 0,
         icon: document.getElementById('catIcon').value.trim() || '🏷️',
         color: document.getElementById('catColor').value || '#0f2342'
